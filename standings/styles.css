@@ -1,46 +1,61 @@
 body{
     margin:0;
     padding:0;
+    font-family:Arial,sans-serif;
     background:transparent;
 }
 
 .container{
     width:100%;
-    max-width:100%;
+    display:flex;
+    justify-content:center;
 }
 
 #standingsTable{
-    width:100%;
     border-collapse:collapse;
-    table-layout:auto;
-  }
+    table-layout:fixed;
+    width:auto;
+    margin:0 auto;
+    background:white;
+}
 
 #standingsTable th{
     background:#38761d;
     color:white;
-    padding:10px 4px;
+    padding:6px 4px;
     border:1px solid white;
-    font-size:14px;
+    font-size:13px;
     font-weight:bold;
 }
 
 #standingsTable td{
-    padding:8px 4px;
+    padding:3px 4px;
     border:1px solid white;
     text-align:center;
-    font-size:14px;
+    font-size:13px;
 }
+
+/* TEAM column */
 
 #standingsTable th:first-child,
 #standingsTable td:first-child{
+    width:190px;
     text-align:left;
-    padding-left:10px;
-    width:38%;
+    padding-left:8px;
 }
 
-#standingsTable th:not(:first-child),
-#standingsTable td:not(:first-child){
-    width:15.5%;
+/* W, L, G, RK columns */
+
+#standingsTable th:nth-child(2),
+#standingsTable td:nth-child(2),
+#standingsTable th:nth-child(3),
+#standingsTable td:nth-child(3),
+#standingsTable th:nth-child(4),
+#standingsTable td:nth-child(4),
+#standingsTable th:nth-child(5),
+#standingsTable td:nth-child(5){
+    width:45px;
+    text-align:center;
 }
 
 #standingsTable tbody tr:nth-child(odd){
@@ -51,7 +66,7 @@ body{
     background:#b6d7a8;
 }
 
-/* Footer row */
+/* Footer */
 
 tfoot td{
     background:#4ea72e;
@@ -78,8 +93,18 @@ tfoot td{
 
     #standingsTable th:first-child,
     #standingsTable td:first-child{
-        width:50%;
-        white-space:normal;
-        word-break:break-word;
+        width:145px;
+        padding-left:5px;
+    }
+
+    #standingsTable th:nth-child(2),
+    #standingsTable td:nth-child(2),
+    #standingsTable th:nth-child(3),
+    #standingsTable td:nth-child(3),
+    #standingsTable th:nth-child(4),
+    #standingsTable td:nth-child(4),
+    #standingsTable th:nth-child(5),
+    #standingsTable td:nth-child(5){
+        width:35px;
     }
 }
