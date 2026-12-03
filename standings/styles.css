@@ -35,12 +35,12 @@ body{
 #standingsTable td:first-child{
     text-align:left;
     padding-left:10px;
-    width:50%;
+    width:38%;
 }
 
 #standingsTable th:not(:first-child),
 #standingsTable td:not(:first-child){
-    width:12.5%;
+    width:15.5%;
 }
 
 #standingsTable tbody tr:nth-child(odd){
