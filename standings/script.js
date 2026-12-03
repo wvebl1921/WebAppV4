@@ -19,6 +19,14 @@ fetch(csvUrl)
 
     rows.slice(1).forEach(row => {
 
+    const team = clean(row[0]);
+
+    // Skip duplicate header row
+    if(team === "TEAM") return;
+
+    // Skip footer row from sheet
+    if(team === "520") return;
+
       if (!row || !row[0]) return;
 
       const games =
@@ -30,7 +38,7 @@ fetch(csvUrl)
         document.createElement("tr");
 
       tr.innerHTML = `
-        <td>${clean(row[0])}</td>
+        <td>${team}</td>
         <td>${clean(row[1])}</td>
         <td>${clean(row[2])}</td>
         <td>${clean(row[3])}</td>
