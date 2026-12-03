@@ -1,23 +1,19 @@
 body{
     margin:0;
     padding:0;
-    font-family:Arial,sans-serif;
-    background:#f5f5f5;
+    background:transparent;
 }
 
 .container{
     width:100%;
     max-width:100%;
-    margin:0 auto;
-    overflow:hidden;
 }
 
 #standingsTable{
     width:100%;
     border-collapse:collapse;
-    table-layout:fixed;
-    background:white;
-}
+    table-layout:auto;
+  }
 
 #standingsTable th{
     background:#38761d;
@@ -39,7 +35,12 @@ body{
 #standingsTable td:first-child{
     text-align:left;
     padding-left:10px;
-    width:60%;
+    width:50%;
+}
+
+#standingsTable th:not(:first-child),
+#standingsTable td:not(:first-child){
+    width:12.5%;
 }
 
 #standingsTable tbody tr:nth-child(odd){
@@ -50,15 +51,35 @@ body{
     background:#b6d7a8;
 }
 
+/* Footer row */
+
+tfoot td{
+    background:#4ea72e;
+    color:white;
+    font-weight:bold;
+    text-align:center;
+    padding:6px 4px;
+    border:1px solid white;
+}
+
 /* Mobile */
 
 @media (max-width:768px){
 
+    #standingsTable th{
+        padding:5px 2px;
+        font-size:11px;
+    }
+
+    #standingsTable td{
+        padding:4px 2px;
+        font-size:11px;
+    }
+
     #standingsTable th:first-child,
     #standingsTable td:first-child{
-        width:60%;
+        width:50%;
         white-space:normal;
-        overflow:visible;
-        text-overflow:unset;
+        word-break:break-word;
     }
 }

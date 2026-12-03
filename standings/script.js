@@ -15,7 +15,16 @@ fetch(csvUrl)
     const tbody =
       document.querySelector("#standingsTable tbody");
 
+    let totalGames = 0;
+
     rows.slice(1).forEach(row => {
+
+      if (!row || !row[0]) return;
+
+      const games =
+        parseInt(clean(row[3])) || 0;
+
+      totalGames += games;
 
       const tr =
         document.createElement("tr");
@@ -29,13 +38,33 @@ fetch(csvUrl)
       `;
 
       tbody.appendChild(tr);
+
     });
+
+    // Footer Row
+
+    const footer =
+      document.createElement("tfoot");
+
+    footer.innerHTML = `
+      <tr>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td>${totalGames}</td>
+        <td></td>
+      </tr>
+    `;
+
+    document
+      .querySelector("#standingsTable")
+      .appendChild(footer);
 
   });
 
 function clean(value){
 
-    if(!value) return "";
+  if(!value) return "";
 
-    return value.replace(/^"|"$/g,"");
+  return value.replace(/^"|"$/g,"");
 }
