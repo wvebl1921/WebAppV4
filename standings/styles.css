@@ -39,6 +39,7 @@ body{
 #standingsTable td:first-child{
     text-align:left;
     padding-left:10px;
+    width:60%;
 }
 
 #standingsTable tbody tr:nth-child(odd){
@@ -53,25 +54,11 @@ body{
 
 @media (max-width:768px){
 
-    #standingsTable{
-        font-size:11px;
-    }
-
-    #standingsTable th{
-        padding:6px 2px;
-        font-size:11px;
-    }
-
-    #standingsTable td{
-        padding:5px 2px;
-        font-size:11px;
-    }
-
     #standingsTable th:first-child,
     #standingsTable td:first-child{
-        width:56%;
-        white-space:nowrap;
-        overflow:hidden;
-        text-overflow:ellipsis;
+        width:60%;
+        white-space:normal;
+        overflow:visible;
+        text-overflow:unset;
     }
 }
