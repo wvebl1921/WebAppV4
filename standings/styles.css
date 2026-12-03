@@ -39,7 +39,7 @@ body{
 
 #standingsTable th:first-child,
 #standingsTable td:first-child{
-    width:190px;
+    width:225px;
     text-align:left;
     padding-left:8px;
 }
@@ -54,7 +54,7 @@ body{
 #standingsTable td:nth-child(4),
 #standingsTable th:nth-child(5),
 #standingsTable td:nth-child(5){
-    width:45px;
+    width:55px;
     text-align:center;
 }
 
