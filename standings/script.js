@@ -21,11 +21,11 @@ fetch(csvUrl)
 
     const team = clean(row[0]);
 
-    // Skip duplicate header row
-    if(team === "TEAM") return;
+// Skip duplicate header row
+if (team === "TEAM") return;
 
-    // Skip footer row from sheet
-    if(team === "520") return;
+// Skip total row coming from spreadsheet
+if (!isNaN(team)) return;
 
       if (!row || !row[0]) return;
 
