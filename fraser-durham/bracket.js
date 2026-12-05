@@ -68,6 +68,9 @@ const PLAYERS = [
 ];
 const RACE_TO = 500;
 
+const API_URL =
+"https://script.google.com/macros/s/AKfycbzmkaU1CmgsCUCSppNsHumh30VUO_6DiF1eEMHremdry0YuC1f6m8KDN3zkJF2gy8kH/exec";
+
 function createMatch(id,p1,p2,isRound1=false){
 
 return `
@@ -272,11 +275,65 @@ document.getElementById(
 }
 
 saveScores();
+saveAllMatchesToSheet();
 updateProgress();
 
 }
 
 function saveScores(){
+
+async function saveMatchToSheet(matchId){
+
+    const payload = {
+
+        matchId,
+
+        score1:
+            document.getElementById(matchId+"s1")?.value || "",
+
+        score2:
+            document.getElementById(matchId+"s2")?.value || "",
+
+        breaks1:
+            document.getElementById(matchId+"b1")?.value || "",
+
+        breaks2:
+            document.getElementById(matchId+"b2")?.value || ""
+
+    };
+
+    try {
+
+        await fetch(API_URL,{
+            method:"POST",
+            body:JSON.stringify(payload)
+        });
+
+    } catch(error){
+
+        console.error(error);
+
+    }
+}
+
+function saveAllMatchesToSheet(){
+
+    const matches = [
+
+        "m1","m2","m3","m4",
+        "m5","m6","m7","m8",
+        "q1","q2","q3","q4",
+        "s1","s2","f1"
+
+    ];
+
+    matches.forEach(matchId => {
+
+        saveMatchToSheet(matchId);
+
+    });
+
+}
 
     const scores = {};
 
