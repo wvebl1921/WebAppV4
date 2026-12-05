@@ -278,43 +278,44 @@ updateProgress();
 
 function saveScores(){
 
-const scores={};
+    const scores = {};
 
-document
-.querySelectorAll(".score")
-.forEach(box=>{
+    document
+    .querySelectorAll(".score, .breaks")
+    .forEach(box => {
 
-scores[box.id]=box.value;
+        scores[box.id] = box.value;
 
-});
+    });
 
-localStorage.setItem(
-"fraser-durham",
-JSON.stringify(scores)
-);
-
+    localStorage.setItem(
+        "fraser-durham",
+        JSON.stringify(scores)
+    );
 }
 
 function loadScores(){
 
-const scores=
-JSON.parse(
-localStorage.getItem(
-"fraser-durham"
-) || "{}"
-);
+    const scores =
+        JSON.parse(
+            localStorage.getItem(
+                "fraser-durham"
+            ) || "{}"
+        );
 
-document
-.querySelectorAll(".score")
-.forEach(box=>{
+    document
+    .querySelectorAll(".score, .breaks")
+    .forEach(box => {
 
-if(scores[box.id]){
-box.value=scores[box.id];
-}
+        if(scores[box.id] !== undefined){
 
-});
+            box.value = scores[box.id];
 
-calculate();
+        }
+
+    });
+
+    calculate();
 }
 
 document.addEventListener(
