@@ -276,23 +276,23 @@ updateProgress();
 
 }
 
-function saveScores(){
+function loadScores(){
 
-const scores={};
+    const data = JSON.parse(
+        localStorage.getItem("fraser-durham") || "{}"
+    );
 
-document
-.querySelectorAll(".score")
-.forEach(box=>{
+    document
+    .querySelectorAll(".score, .breaks")
+    .forEach(box => {
 
-scores[box.id]=box.value;
+        if(data[box.id] !== undefined){
+            box.value = data[box.id];
+        }
 
-});
+    });
 
-localStorage.setItem(
-"fraser-durham",
-JSON.stringify(scores)
-);
-
+    calculate();
 }
 
 function loadScores(){
