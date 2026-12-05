@@ -1,5 +1,5 @@
 const PLAYERS = [
-<br>
+
 {
     name:"Fraser Durham",
     phone:"431-997-1628"
@@ -64,74 +64,74 @@ const PLAYERS = [
     name:"Dan Lougheed",
     phone:"204-795-1021"
 }
-<br>
+
 ];
 const RACE_TO = 500;
-<br>
+
 function createMatch(id,p1,p2,isRound1=false){
-<br>
+
 return `
-&lt;div class="match" id="${id}"&gt;
-&lt;div class="race"&gt;Race to 500&lt;/div&gt;
-<br>
-&lt;div class="player-wrap"&gt;
-<br>
-&lt;div class="player"&gt;
-&lt;span id="${id}p1"&gt;
+<div class="match" id="${id}">
+<div class="race">Race to 500</div>
+
+<div class="player-wrap">
+
+<div class="player">
+<span id="${id}p1">
 ${isRound1 ? p1.name : p1}
-&lt;/span&gt;
-&lt;input class="score" id="${id}s1" type="number"&gt;
-&lt;/div&gt;
-<br>
+</span>
+<input class="score" id="${id}s1" type="number">
+</div>
+
 ${isRound1 ? `
-&lt;div class="phone"&gt;
-&lt;a href="tel:${p1.phone}"&gt;
+<div class="phone">
+<a href="tel:${p1.phone}">
 ${p1.phone}
-&lt;/a&gt;
-&lt;/div&gt;
+</a>
+</div>
 ` : ``}
-<br>
-<br>
-&lt;input
+
+
+<input
     type="text"
     class="breaks"
     id="${id}b1"
     placeholder="Breaks"
-/&gt;
-<br>
-&lt;/div&gt;
-<br>
-&lt;div class="player-wrap"&gt;
-<br>
-&lt;div class="player"&gt;
-&lt;span id="${id}p2"&gt;
+/>
+
+</div>
+
+<div class="player-wrap">
+
+<div class="player">
+<span id="${id}p2">
 ${isRound1 ? p2.name : p2}
-&lt;/span&gt;
-&lt;input class="score" id="${id}s2" type="number"&gt;
-&lt;/div&gt;
-<br>
+</span>
+<input class="score" id="${id}s2" type="number">
+</div>
+
 ${isRound1 ? `
-&lt;div class="phone"&gt;
-&lt;a href="tel:${p2.phone}"&gt;
+<div class="phone">
+<a href="tel:${p2.phone}">
 ${p2.phone}
-&lt;/a&gt;
-&lt;/div&gt;
+</a>
+</div>
 ` : ``}
-<br>
-&lt;input
+
+<input
     type="text"
     class="breaks"
     id="${id}b2"
     placeholder="Breaks"
-/&gt;
-<br>
-&lt;/div&gt;
+/>
+
+</div>
 `;
-<br>
+
 }
-<br>
-for(let i=0;i&lt;8;i++){
-<br>
+
+for(let i=0;i<8;i++){
+
 document.getElementById("round1")
 .insertAdjacentHTML(
 "beforeend",
@@ -142,11 +142,11 @@ PLAYERS[i*2+1],
 true
 )
 );
-<br>
+
 }
-<br>
-for(let i=0;i&lt;4;i++){
-<br>
+
+for(let i=0;i<4;i++){
+
 document.getElementById("quarters")
 .insertAdjacentHTML(
 "beforeend",
@@ -156,11 +156,11 @@ createMatch(
 "Winner"
 )
 );
-<br>
+
 }
-<br>
-for(let i=0;i&lt;2;i++){
-<br>
+
+for(let i=0;i<2;i++){
+
 document.getElementById("semis")
 .insertAdjacentHTML(
 "beforeend",
@@ -170,9 +170,9 @@ createMatch(
 "Winner"
 )
 );
-<br>
+
 }
-<br>
+
 document.getElementById("final")
 .innerHTML =
 createMatch(
@@ -180,206 +180,205 @@ createMatch(
 "Winner",
 "Winner"
 );
-<br>
+
 function getWinner(id){
-<br>
+
 const s1 =
 parseInt(document.getElementById(id+"s1").value)||0;
-<br>
+
 const s2 =
 parseInt(document.getElementById(id+"s2").value)||0;
-<br>
+
 const p1 =
 document.getElementById(id+"p1").textContent;
-<br>
+
 const p2 =
 document.getElementById(id+"p2").textContent;
-<br>
-if(s1 &gt;= 500 &amp;&amp; s1 &gt; s2) return p1;
-if(s2 &gt;= 500 &amp;&amp; s2 &gt; s1) return p2;
-<br>
+
+if(s1 >= 500 && s1 > s2) return p1;
+if(s2 >= 500 && s2 > s1) return p2;
+
 return null;
-<br>
+
 }
-<br>
+
 function setPlayer(id,pos,name){
-<br>
+
 const el=document.getElementById(id+pos);
-<br>
-if(el &amp;&amp; name){
+
+if(el && name){
 el.textContent=name;
 }
-<br>
+
 }
-<br>
+
 function updateProgress(){
-<br>
+
 const ids=[
 "m1","m2","m3","m4",
 "m5","m6","m7","m8",
 "q1","q2","q3","q4",
 "s1","s2","f1"
 ];
-<br>
+
 let completed=0;
-<br>
-ids.forEach(id=&gt;{
+
+ids.forEach(id=>{
 if(getWinner(id)) completed++;
 });
-<br>
+
 document.getElementById("progressText")
 .textContent=
 `Tournament Progress: ${completed} / 15 Matches Complete`;
-<br>
+
 document.getElementById("progressFill")
 .style.width=
 (completed/15*100)+"%";
-<br>
+
 }
-<br>
+
 function calculate(){
-<br>
+
 setPlayer("q1","p1",getWinner("m1"));
 setPlayer("q1","p2",getWinner("m2"));
-<br>
+
 setPlayer("q2","p1",getWinner("m3"));
 setPlayer("q2","p2",getWinner("m4"));
-<br>
+
 setPlayer("q3","p1",getWinner("m5"));
 setPlayer("q3","p2",getWinner("m6"));
-<br>
+
 setPlayer("q4","p1",getWinner("m7"));
 setPlayer("q4","p2",getWinner("m8"));
-<br>
+
 setPlayer("s1","p1",getWinner("q1"));
 setPlayer("s1","p2",getWinner("q2"));
-<br>
+
 setPlayer("s2","p1",getWinner("q3"));
 setPlayer("s2","p2",getWinner("q4"));
-<br>
+
 setPlayer("f1","p1",getWinner("s1"));
 setPlayer("f1","p2",getWinner("s2"));
-<br>
+
 const champion =
 getWinner("f1");
-<br>
+
 if(champion){
-<br>
+
 document.getElementById(
 "championName"
 ).textContent=champion;
-<br>
+
 }
-<br>
+
 saveScores();
 updateProgress();
-<br>
+
 }
-<br>
+
 function saveScores(){
-<br>
-    const scores = {};
-<br>
-    document
-    .querySelectorAll(".score, .breaks")
-    .forEach(box =&gt; {
-<br>
-        scores[box.id] = box.value;
-<br>
-    });
-<br>
-    localStorage.setItem(
-        "fraser-durham",
-        JSON.stringify(scores)
-    );
+
+const scores={};
+
+document
+.querySelectorAll(".score")
+.forEach(box=>{
+
+scores[box.id]=box.value;
+
+});
+
+localStorage.setItem(
+"fraser-durham",
+JSON.stringify(scores)
+);
+
 }
-<br>
+
 function loadScores(){
-<br>
-    const scores =
-        JSON.parse(
-            localStorage.getItem(
-                "fraser-durham"
-            ) || "{}"
-        );
-<br>
-    document
-    .querySelectorAll(".score, .breaks")
-    .forEach(box =&gt; {
-<br>
-        if(scores[box.id] !== undefined){
-<br>
-            box.value = scores[box.id];
-<br>
-        }
-<br>
-    });
-<br>
-    calculate();
+
+const scores=
+JSON.parse(
+localStorage.getItem(
+"fraser-durham"
+) || "{}"
+);
+
+document
+.querySelectorAll(".score")
+.forEach(box=>{
+
+if(scores[box.id]){
+box.value=scores[box.id];
 }
-<br>
+
+});
+
+calculate();
+}
+
 document.addEventListener(
 "input",
 calculate
 );
-<br>
+
 function centerMatch(topId,bottomId,targetId){
-<br>
+
     const top =
         document.getElementById(topId);
-<br>
+
     const bottom =
         document.getElementById(bottomId);
-<br>
+
     const target =
         document.getElementById(targetId);
-<br>
+
     if(!top || !bottom || !target) return;
-<br>
+
     const topCenter =
         top.offsetTop + (top.offsetHeight / 2);
-<br>
+
     const bottomCenter =
         bottom.offsetTop + (bottom.offsetHeight / 2);
-<br>
+
     const desiredCenter =
         (topCenter + bottomCenter) / 2;
-<br>
+
     const targetCenter =
         target.offsetTop + (target.offsetHeight / 2);
-<br>
+
     target.style.position = "relative";
-<br>
+
     const currentTop =
 parseInt(target.dataset.originalTop || 0);
-<br>
+
 if(!target.dataset.originalTop){
     target.dataset.originalTop = currentTop;
 }
-<br>
+
 target.style.top =
 (currentTop + (desiredCenter - targetCenter)) + "px";
-<br>
+
 }
-<br>
+
 function centerBracket(){
-<br>
+
     centerMatch("m1","m2","q1");
     centerMatch("m3","m4","q2");
     centerMatch("m5","m6","q3");
     centerMatch("m7","m8","q4");
-<br>
+
     centerMatch("q1","q2","s1");
     centerMatch("q3","q4","s2");
-<br>
+
     /* Final positioned manually */
-<br>
+
 }
-<br>
-window.addEventListener("load",()=&gt;{
-<br>
+
+window.addEventListener("load",()=>{
+
     loadScores();
-<br>
+
     setTimeout(centerBracket,300);
-<br>
+
 });
