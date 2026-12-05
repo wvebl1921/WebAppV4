@@ -72,7 +72,8 @@ const PLAYERS = [
 }
 
 ];
-const RACE_TO = 500;
+const API_URL =
+"https://script.google.com/macros/s/AKfycbzmkaU1CmgsCUCSppNsHumh30VUO_6DiF1eEMHremdry0YuC1f6m8KDN3zkJF2gy8kH/exec";
 
 function createMatch(id,p1,p2,isRound1=false){
 
@@ -380,10 +381,33 @@ function centerBracket(){
     /* Final positioned manually */
 
 }
+async function testGoogleSheet(){
+
+    try{
+
+        const response = await fetch(API_URL);
+
+        const data = await response.json();
+
+        console.log("Google Sheet Connected", data);
+
+    }
+    catch(error){
+
+        console.error(
+            "Google Sheet Error",
+            error
+        );
+
+    }
+
+}
 
 window.addEventListener("load",()=>{
 
     loadScores();
+
+    testGoogleSheet();
 
     setTimeout(centerBracket,300);
 
