@@ -281,7 +281,7 @@ function saveScores(){
 const scores={};
 
 document
-.querySelectorAll(".score")
+.querySelectorAll(".score, .breaks")
 .forEach(box=>{
 
 scores[box.id]=box.value;
@@ -305,10 +305,10 @@ localStorage.getItem(
 );
 
 document
-.querySelectorAll(".score")
+.querySelectorAll(".score, .breaks")
 .forEach(box=>{
 
-if(scores[box.id]){
+if(scores[box.id] !== undefined){
 box.value=scores[box.id];
 }
 
