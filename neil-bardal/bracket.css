@@ -52,19 +52,20 @@ h1{
 ========================== */
 
 .bracket-wrapper{
-    transform:scale(0.80);
-    transform-origin:top left;
-    width:125%;
-    overflow:visible;
+    transform:none;
+    width:100%;
 }
+
 .bracket{
     display:flex;
     gap:4px;
-    justify-content:flex-start;
+    justify-content:center;
     align-items:flex-start;
 }
 
 .round{
+    display:flex;
+    flex-direction:column;
     position:relative;
     min-width:250px;
     min-height:500px;
@@ -97,6 +98,7 @@ h1{
     margin-bottom:15px;
 }
 
+/*
 #round2 .match{
     margin-bottom:100px;
 }
@@ -108,6 +110,7 @@ h1{
 #semis .match{
     margin-bottom:550px;
 }
+*/
 
 #final{
     margin-top:0;
@@ -128,7 +131,7 @@ h1{
     background:white;
     border:1px solid #ccc;
     border-radius:8px;
-    overflow:hidden;
+    overflow:visible;
     box-shadow:0 1px 4px rgba(0,0,0,.15);
 }
 
@@ -170,9 +173,11 @@ h1{
 
 .breaks{
     width:95%;
-    margin-top:2px;
-    padding:3px;
+    margin-top:4px;
+    margin-bottom:4px;
+    padding:4px;
     font-size:10px;
+    box-sizing:border-box;
 }
 
 /* ==========================
@@ -257,15 +262,30 @@ h1{
 
 }
 .phone{
-    font-size:13px;
-    font-weight:normal;
+    font-size:10px;
     color:#555;
+    padding:1px 4px 2px 4px;
+    line-height:1.1;
+}
+
+.breaks{
+    width:95%;
+    margin-top:2px;
+    margin-bottom:2px;
+    padding:2px;
+    font-size:10px;
 }
 
 .handicap{
-    font-size:13px;
+    font-size:11px;
     color:#003366;
-    font-weight:normal;
-    padding:2px 4px 6px 4px;
-    line-height:1.3;
+    padding:1px 6px 2px 6px;
+    line-height:1;
+}
+
+.phone{
+    font-size:10px;
+    color:#555;
+    padding:1px 6px;
+    line-height:1;
 }

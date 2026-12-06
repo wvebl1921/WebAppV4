@@ -26,17 +26,24 @@ function createMatch(id,p1,p2,isRound1=false){
                 >
             </div>
 
-            ${isRound1 ? `
-                <div class="phone">
-                    ${p1.phone}
-                </div>
+           ${isRound1 ? `
+    <div class="phone">
+        ${p1.phone}
+    </div>
 
-                <div class="handicap">
-                    HCP: ${p1.handicap}
-                </div>
-            ` : ``}
+    <div class="handicap">
+        HCP: ${p1.handicap}
+    </div>
+` : ``}
 
-        </div>
+<input
+    type="text"
+    class="breaks"
+    id="${id}b1"
+    placeholder="Breaks"
+/>
+
+</div>
 
         <div class="player-wrap">
 
@@ -52,20 +59,27 @@ function createMatch(id,p1,p2,isRound1=false){
                 >
             </div>
 
-            ${isRound1 ? `
-                <div class="phone">
-                    ${p2.phone}
-                </div>
-
-                <div class="handicap">
-                    HCP: ${p2.handicap}
-                </div>
-            ` : ``}
-
-        </div>
-
+           ${isRound1 ? `
+    <div class="phone">
+        ${p2.phone}
     </div>
-    `;
+
+    <div class="handicap">
+        HCP: ${p2.handicap}
+    </div>
+` : ``}
+
+<input
+    type="text"
+    class="breaks"
+    id="${id}b2"
+    placeholder="Breaks"
+/>
+
+</div>
+
+</div>
+`;
 }
 
 /* ==========================
@@ -253,28 +267,84 @@ function calculate(){
         getWinner("f1");
 
     document.getElementById(
-        "championName"
-    ).textContent =
-        champion || "TBD";
+    "championName"
+).textContent =
+    champion || "TBD";
+
+saveScores();
+
+}
+function saveScores(){
+
+    const scores = {};
+
+    document
+    .querySelectorAll(".score, .breaks")
+    .forEach(box=>{
+
+        scores[box.id] = box.value;
+
+    });
+
+    localStorage.setItem(
+        "neil-bardal",
+        JSON.stringify(scores)
+    );
+
+}
+
+function loadScores(){
+
+    const scores =
+        JSON.parse(
+            localStorage.getItem(
+                "neil-bardal"
+            ) || "{}"
+        );
+
+    document
+    .querySelectorAll(".score, .breaks")
+    .forEach(box=>{
+
+        if(scores[box.id] !== undefined){
+
+            box.value = scores[box.id];
+
+        }
+
+    });
+
+    calculate();
+
 }
 setTimeout(
     centerBracket,
     50
 );
+
 /* ==========================
    EVENTS
 ========================== */
 
 document.addEventListener(
     "input",
-    calculate
+    ()=>{
+
+        calculate();
+
+        setTimeout(
+            centerBracket,
+            25
+        );
+
+    }
 );
 
 window.addEventListener(
     "load",
     ()=>{
 
-        calculate();
+        loadScores();
 
         setTimeout(
             centerBracket,
@@ -283,6 +353,7 @@ window.addEventListener(
 
     }
 );
+
 function centerMatch(topId,bottomId,targetId){
 
     const top = document.getElementById(topId);
