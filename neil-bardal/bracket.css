@@ -215,6 +215,20 @@ h1{
     text-align:center;
     box-sizing:border-box;
 }
+
+/* ==========================
+   DESKTOP ONLY SCALING
+========================== */
+
+@media (min-width:769px){
+
+    .bracket{
+        transform:scale(0.87);
+        transform-origin:top center;
+    }
+
+}
+
 @media (max-width:768px){
 
     .bracket-wrapper{
