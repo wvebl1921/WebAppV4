@@ -52,17 +52,19 @@ h1{
 ========================== */
 
 .bracket-wrapper{
-    transform:none;
+    overflow-x:auto;
+    overflow-y:hidden;
+    -webkit-overflow-scrolling:touch;
     width:100%;
+    display:flex;
+    justify-content:center;
 }
-
 .bracket{
     display:flex;
     gap:4px;
-    justify-content:center;
+    justify-content:flex-start;
     align-items:flex-start;
 }
-
 .round{
     display:flex;
     flex-direction:column;
@@ -216,11 +218,19 @@ h1{
 @media (max-width:768px){
 
     .bracket-wrapper{
-        transform:none;
-        width:auto;
-        overflow-x:auto;
-    }
+    overflow-x:auto;
+    overflow-y:hidden;
+    -webkit-overflow-scrolling:touch;
+    width:100%;
 
+    scroll-behavior:auto;
+}
+
+.bracket{
+min-width:max-content;
+justify-content:flex-start;
+margin-left:0;
+}
     .round{
         min-width:220px;
         min-height:auto;
