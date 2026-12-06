@@ -354,7 +354,7 @@ function positionChampion(){
     champion.style.position = "absolute";
 
     champion.style.top =
-        (finalMatch.offsetTop + 120) + "px";
+        (finalMatch.offsetTop + 180) + "px";
 
     champion.style.left =
         (
