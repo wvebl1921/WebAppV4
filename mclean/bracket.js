@@ -5,6 +5,7 @@ const RACE_TO = 400;
 ========================== */
 
 function createMatch(id, p1, p2, isRound1 = false) {
+
     return `
     <div class="match" id="${id}">
 
@@ -15,6 +16,7 @@ function createMatch(id, p1, p2, isRound1 = false) {
         <div class="player-wrap">
 
             <div class="player">
+
                 <span id="${id}p1">
                     ${isRound1 ? p1.name : p1}
                 </span>
@@ -24,18 +26,32 @@ function createMatch(id, p1, p2, isRound1 = false) {
                     id="${id}s1"
                     type="number"
                 >
+
             </div>
 
             ${isRound1 ? `
-                <div class="phone">${p1.phone}</div>
-                <div class="handicap">HCP: ${p1.handicap}</div>
+                <div class="phone">
+                    ${p1.phone}
+                </div>
+
+                <div class="handicap">
+                    HCP: ${p1.handicap}
+                </div>
             ` : ``}
+
+            <input
+                type="text"
+                class="breaks"
+                id="${id}b1"
+                placeholder="Breaks"
+            >
 
         </div>
 
         <div class="player-wrap">
 
             <div class="player">
+
                 <span id="${id}p2">
                     ${isRound1 ? p2.name : p2}
                 </span>
@@ -45,12 +61,25 @@ function createMatch(id, p1, p2, isRound1 = false) {
                     id="${id}s2"
                     type="number"
                 >
+
             </div>
 
             ${isRound1 ? `
-                <div class="phone">${p2.phone}</div>
-                <div class="handicap">HCP: ${p2.handicap}</div>
+                <div class="phone">
+                    ${p2.phone}
+                </div>
+
+                <div class="handicap">
+                    HCP: ${p2.handicap}
+                </div>
             ` : ``}
+
+            <input
+                type="text"
+                class="breaks"
+                id="${id}b2"
+                placeholder="Breaks"
+            >
 
         </div>
 
@@ -207,10 +236,56 @@ document.getElementById("championName")
     .textContent =
     champion || "TBD";
 
+saveScores();
+
 setTimeout(
     centerBracket,
     25
 );
+
+}
+function saveScores(){
+
+    const scores = {};
+
+    document
+    .querySelectorAll(".score, .breaks")
+    .forEach(box=>{
+
+        scores[box.id] = box.value;
+
+    });
+
+    localStorage.setItem(
+        "mclean",
+        JSON.stringify(scores)
+    );
+
+}
+
+function loadScores(){
+
+    const scores =
+        JSON.parse(
+            localStorage.getItem(
+                "mclean"
+            ) || "{}"
+        );
+
+    document
+    .querySelectorAll(".score, .breaks")
+    .forEach(box=>{
+
+        if(scores[box.id] !== undefined){
+
+            box.value = scores[box.id];
+
+        }
+
+    });
+
+    calculate();
+
 }
 
 /* ==========================
@@ -297,14 +372,23 @@ function positionChampion(){
 
 document.addEventListener(
     "input",
-    calculate
+    ()=>{
+
+        calculate();
+
+        setTimeout(
+            centerBracket,
+            25
+        );
+
+    }
 );
 
 window.addEventListener(
     "load",
     ()=>{
 
-        calculate();
+        loadScores();
 
         setTimeout(
             centerBracket,
@@ -325,3 +409,4 @@ window.addEventListener(
 
     }
 );
+
