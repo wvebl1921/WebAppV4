@@ -332,6 +332,8 @@ calculate();
 }
 async function loadSheetScores(){
 
+    console.log("Loading From Sheet");
+
     try{
 
         const response =
@@ -480,12 +482,19 @@ async function testGoogleSheet(){
 
 }
 
-window.addEventListener("load",()=>{
+window.addEventListener("load",async()=>{
 
     loadScores();
+
+    await loadSheetScores();
 
     testGoogleSheet();
 
     setTimeout(centerBracket,300);
 
 });
+
+setInterval(
+    loadSheetScores,
+    15000
+);
