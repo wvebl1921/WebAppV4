@@ -279,9 +279,6 @@ document.getElementById(
 }
 
 saveScores();
-
-saveMatchToSheet("m1");
-
 updateProgress();
 
 }
