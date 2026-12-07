@@ -330,6 +330,29 @@ box.value=scores[box.id];
 
 calculate();
 }
+async function loadSheetScores(){
+
+    try{
+
+        const response =
+            await fetch(API_URL);
+
+        const data =
+            await response.json();
+
+        console.log("Loading From Sheet", data);
+
+    }
+    catch(error){
+
+        console.error(
+            "Sheet Load Error",
+            error
+        );
+
+    }
+
+}
 async function saveMatchToSheet(matchId){
 
     console.log("Saving Match:", matchId);
