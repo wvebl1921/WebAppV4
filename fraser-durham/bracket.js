@@ -1,8 +1,10 @@
-// WORKING BACKUP
-// Scores persist
-// Breaks persist
-// Layout correct
-// December 5, 2026
+// DURHAM CLOUD SAVE WORKING
+// Scores save to Google Sheet
+// Breaks save to Google Sheet
+// LocalStorage backup works
+// Mobile tested
+// Desktop tested
+// December 7, 2026
 
 const PLAYERS = [
 
@@ -344,6 +346,38 @@ async function loadSheetScores(){
 
         console.log("Loading From Sheet", data);
 
+        data.forEach(match=>{
+
+            const s1 =
+                document.getElementById(
+                    match.matchId + "s1"
+                );
+
+            const s2 =
+                document.getElementById(
+                    match.matchId + "s2"
+                );
+
+            const b1 =
+                document.getElementById(
+                    match.matchId + "b1"
+                );
+
+            const b2 =
+                document.getElementById(
+                    match.matchId + "b2"
+                );
+
+            if(s1) s1.value = match.score1 || "";
+            if(s2) s2.value = match.score2 || "";
+
+            if(b1) b1.value = match.breaks1 || "";
+            if(b2) b2.value = match.breaks2 || "";
+
+        });
+
+        calculate();
+
     }
     catch(error){
 
@@ -355,6 +389,7 @@ async function loadSheetScores(){
     }
 
 }
+
 async function saveMatchToSheet(matchId){
 
     console.log("Saving Match:", matchId);
