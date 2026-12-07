@@ -529,7 +529,7 @@ window.addEventListener("load",async()=>{
 
 });
 
-setInterval(
-    loadSheetScores,
-    15000
-);
+// setInterval(
+//     loadSheetScores,
+//     15000
+// );
