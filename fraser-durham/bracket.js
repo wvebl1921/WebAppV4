@@ -4,6 +4,10 @@
 // LocalStorage backup works
 // Mobile tested
 // Desktop tested
+// DURHAM LIVE SYNC VERSION
+// Browser → Netlify → Apps Script → Google Sheet
+// Auto-refresh every 15 seconds
+// Desktop / Mobile sync verified
 // December 7, 2026
 
 const PLAYERS = [
