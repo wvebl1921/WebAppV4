@@ -279,6 +279,9 @@ document.getElementById(
 }
 
 saveScores();
+
+saveMatchToSheet("m1");
+
 updateProgress();
 
 }
@@ -322,6 +325,51 @@ box.value=scores[box.id];
 });
 
 calculate();
+}
+async function saveMatchToSheet(matchId){
+
+    console.log("Saving Match:", matchId);
+
+    try{
+
+        await fetch(API_URL,{
+
+            method:"POST",
+
+            headers:{
+                "Content-Type":"application/json"
+            },
+
+            body:JSON.stringify({
+
+                matchId: matchId,
+
+                score1:
+                    document.getElementById(matchId+"s1")?.value || "",
+
+                score2:
+                    document.getElementById(matchId+"s2")?.value || "",
+
+                breaks1:
+                    document.getElementById(matchId+"b1")?.value || "",
+
+                breaks2:
+                    document.getElementById(matchId+"b2")?.value || ""
+
+            })
+
+        });
+
+    }
+    catch(error){
+
+        console.error(
+            "Save Error",
+            error
+        );
+
+    }
+
 }
 
 document.addEventListener(
