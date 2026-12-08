@@ -79,7 +79,7 @@ const PLAYERS = [
 
 ];
 const API_URL =
-https://script.google.com/macros/s/AKfycbzMwrT8GdIdw5ja8W3utgWRtonXUQHPxateFde2vltg5LFaFkk6cCmXOwHTiKr1fTHnWg/exec
+"https://script.google.com/macros/s/AKfycbzMwrT8GdIdw5ja8W3utgWRtonXUQHPxateFde2vltg5LFaFkk6cCmXOwHTiKr1fTHnWg/exec"
 
 return `
 <div class="match" id="${id}">
