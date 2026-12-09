@@ -2,7 +2,7 @@
 
 const RACE_TO = 400;
 const API_URL =
-/.netlify/functions/loadScoreTrinder";
+"/.netlify/functions/loadScoreTrinder";
 
 
 /* ==========================
