@@ -403,7 +403,7 @@ async function saveMatchToSheet(matchId){
     try{
 
         await fetch(
-            "https://script.google.com/macros/s/TRINDER_EXEC_URL/exec",
+            "/.netlify/functions/saveScoreTrinder",
             {
 
                 method:"POST",
