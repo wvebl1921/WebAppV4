@@ -2,7 +2,7 @@
 
 const RACE_TO = 400;
 const API_URL =
-"https://script.google.com/macros/s/AKfycbzrXe-rse5dHZd8AmN5TXxF1LWmuHNzO6Qup40HeCYOsyoXYNbzQ0J13toPnLIsPQABZw/exec";
+/.netlify/functions/loadScoreTrinder";
 
 
 /* ==========================
