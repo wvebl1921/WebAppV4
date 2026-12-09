@@ -275,6 +275,7 @@ setPlayer("f1","p2",getWinner("s2"));
 const champion =
 getWinner("f1");
 
+
 if(champion){
 
 document.getElementById(
@@ -401,7 +402,7 @@ async function saveMatchToSheet(matchId){
     try{
 
         await fetch(
-	    "https://script.google.com/macros/s/DURHAM_EXEC_URL/exec",
+	    "/.netlify/functions/saveScoreDurham",
 {
 
             method:"POST",
