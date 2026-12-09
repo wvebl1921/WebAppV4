@@ -1,4 +1,10 @@
+// Ray Trinder cloud sync added
+
 const RACE_TO = 400;
+const API_URL =
+"https://script.google.com/macros/s/AKfycbzrXe-rse5dHZd8AmN5TXxF1LWmuHNzO6Qup40HeCYOsyoXYNbzQ0J13toPnLIsPQABZw/exec";
+
+
 /* ==========================
    MATCH TEMPLATE
 ========================== */
@@ -272,6 +278,22 @@ function calculate(){
     champion || "TBD";
 
 saveScores();
+
+[
+"m1","m2","m3","m4",
+"m5","m6","m7","m8",
+"m9","m10","m11","m12",
+"m13","m14","m15","m16",
+
+"r1","r2","r3","r4",
+"r5","r6","r7","r8",
+
+"q1","q2","q3","q4",
+
+"s1","s2",
+
+"f1"
+].forEach(saveMatchToSheet);
 }
 function saveScores(){
 
@@ -316,6 +338,112 @@ function loadScores(){
     calculate();
 
 }
+async function loadSheetScores(){
+
+    console.log("Loading From Sheet");
+
+    try{
+
+        const response =
+            await fetch(API_URL);
+
+        const data =
+            await response.json();
+
+        data.forEach(match=>{
+
+            const s1 =
+                document.getElementById(
+                    match.matchId + "s1"
+                );
+
+            const s2 =
+                document.getElementById(
+                    match.matchId + "s2"
+                );
+
+            const b1 =
+                document.getElementById(
+                    match.matchId + "b1"
+                );
+
+            const b2 =
+                document.getElementById(
+                    match.matchId + "b2"
+                );
+
+            if(s1) s1.value = match.score1 || "";
+            if(s2) s2.value = match.score2 || "";
+
+            if(b1) b1.value = match.breaks1 || "";
+            if(b2) b2.value = match.breaks2 || "";
+
+        });
+
+        calculate();
+
+    }
+    catch(error){
+
+        console.error(
+            "Sheet Load Error",
+            error
+        );
+
+    }
+
+}
+async function saveMatchToSheet(matchId){
+
+    console.log(
+        "Saving Match:",
+        matchId
+    );
+
+    try{
+
+        await fetch(
+            "/.netlify/functions/saveScore",
+            {
+
+                method:"POST",
+
+                headers:{
+                    "Content-Type":"application/json"
+                },
+
+                body:JSON.stringify({
+
+                    matchId: matchId,
+
+                    score1:
+                        document.getElementById(matchId+"s1")?.value || "",
+
+                    score2:
+                        document.getElementById(matchId+"s2")?.value || "",
+
+                    breaks1:
+                        document.getElementById(matchId+"b1")?.value || "",
+
+                    breaks2:
+                        document.getElementById(matchId+"b2")?.value || ""
+
+                })
+
+            }
+        );
+
+    }
+    catch(error){
+
+        console.error(
+            "Save Error",
+            error
+        );
+
+    }
+
+}
 setTimeout(
     centerBracket,
     50
@@ -340,9 +468,11 @@ document.addEventListener(
 
 window.addEventListener(
     "load",
-    ()=>{
+    async()=>{
 
         loadScores();
+
+await loadSheetScores();
 
         setTimeout(
             centerBracket,
@@ -351,6 +481,11 @@ window.addEventListener(
 
     }
 );
+setInterval(
+    loadSheetScores,
+    15000
+);
+
 function centerMatch(topId,bottomId,targetId){
 
     const top = document.getElementById(topId);
