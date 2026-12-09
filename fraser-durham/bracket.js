@@ -401,7 +401,7 @@ async function saveMatchToSheet(matchId){
     try{
 
         await fetch(
-	    "/.netlify/functions/saveScore",
+	    "https://script.google.com/macros/s/DURHAM_EXEC_URL/exec",
 {
 
             method:"POST",
@@ -537,3 +537,4 @@ window.addEventListener("load",async()=>{
 //     loadSheetScores,
 //     15000
 // );
+
