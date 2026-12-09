@@ -79,7 +79,8 @@ const PLAYERS = [
 
 ];
 const API_URL =
-"https://script.google.com/macros/s/AKfycbwbhkBGA9VKbninktKxKJGpbqQXSLCXYXPoenpRHm-NmP7xsUdSnD5wPHTFYEL_-Lj6/exec"
+"https://script.google.com/macros/s/AKfycbzMwrT8GdIdw5ja8W3utgWRtonXUQHPxateFde2vltg5LFaFkk6cCmXOwHTiKr1fTHnWg/exec";
+function createMatch(id,p1,p2,isRound1=false){
 
 return `
 <div class="match" id="${id}">
@@ -536,3 +537,4 @@ window.addEventListener("load",async()=>{
 //     loadSheetScores,
 //     15000
 // );
+
