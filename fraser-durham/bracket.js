@@ -348,6 +348,8 @@ async function loadSheetScores(){
 
     loadingSheetData = true;
 
+    console.log("Loading From Sheet");
+
     try{
 
         const response =
