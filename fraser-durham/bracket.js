@@ -81,7 +81,8 @@ const PLAYERS = [
 const API_URL =
 "https://script.google.com/macros/s/AKfycbzmkaU1CmgsCUCSppNsHumh30VUO_6DiF1eEMHremdry0YuC1f6m8KDN3zkJF2gy8kH/exec";
 function createMatch(id,p1,p2,isRound1=false){
-
+let loadingSheetData = false;
+	
 return `
 <div class="match" id="${id}">
 <div class="race">Race to 500</div>
@@ -251,6 +252,10 @@ document.getElementById("progressFill")
 
 function calculate(){
 
+if(loadingSheetData){
+return;
+}
+
 setPlayer("q1","p1",getWinner("m1"));
 setPlayer("q1","p2",getWinner("m2"));
 
@@ -339,7 +344,7 @@ calculate();
 }
 async function loadSheetScores(){
 
-    console.log("Loading From Sheet");
+    loadingSheetData = true;
 
     try{
 
@@ -348,8 +353,6 @@ async function loadSheetScores(){
 
         const data =
             await response.json();
-
-        console.log("Loading From Sheet", data);
 
         data.forEach(match=>{
 
@@ -383,21 +386,27 @@ async function loadSheetScores(){
 
         calculate();
 
-    }
-    catch(error){
+    } catch(error){
 
         console.error(
             "Sheet Load Error",
             error
         );
 
-    }
+    } finally {
 
+        loadingSheetData = false;
+
+    }
 }
 
 async function saveMatchToSheet(matchId){
 
-    console.log("Saving Match:", matchId);
+    console.log(
+    "Saving Match:",
+    matchId,
+    new Date().toLocaleTimeString()
+);
 
     try{
 
