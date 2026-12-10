@@ -524,6 +524,8 @@ async function testGoogleSheet(){
 
 window.addEventListener("load",async()=>{
 
+    loadScores();
+
     await loadSheetScores();
 
     testGoogleSheet();
