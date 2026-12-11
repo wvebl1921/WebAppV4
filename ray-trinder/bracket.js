@@ -486,6 +486,22 @@ document.addEventListener(
 //     loadSheetScores,
 //     15000
 // );
+window.addEventListener(
+    "load",
+    async()=>{
+
+        loadScores();
+
+        calculate();
+
+        await loadSheetScores();
+
+        calculate();
+
+        setTimeout(centerBracket,50);
+
+    }
+);
 
 function centerMatch(topId,bottomId,targetId){
 
