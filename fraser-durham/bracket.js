@@ -381,7 +381,28 @@ async function loadSheetScores(){
 
         });
 
-        updateProgress();
+setPlayer("q1","p1",getWinner("m1"));
+setPlayer("q1","p2",getWinner("m2"));
+
+setPlayer("q2","p1",getWinner("m3"));
+setPlayer("q2","p2",getWinner("m4"));
+
+setPlayer("q3","p1",getWinner("m5"));
+setPlayer("q3","p2",getWinner("m6"));
+
+setPlayer("q4","p1",getWinner("m7"));
+setPlayer("q4","p2",getWinner("m8"));
+
+setPlayer("s1","p1",getWinner("q1"));
+setPlayer("s1","p2",getWinner("q2"));
+
+setPlayer("s2","p1",getWinner("q3"));
+setPlayer("s2","p2",getWinner("q4"));
+
+setPlayer("f1","p1",getWinner("s1"));
+setPlayer("f1","p2",getWinner("s2"));
+
+updateProgress();
 
     }
     catch(error){
