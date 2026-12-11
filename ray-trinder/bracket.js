@@ -335,8 +335,7 @@ function loadScores(){
 
     });
 
-    calculate();
-
+    setTimeout(centerBracket,50);
 }
 async function loadSheetScores(){
 
@@ -380,7 +379,7 @@ async function loadSheetScores(){
 
         });
 
-        calculate();
+        setTimeout(centerBracket,50);
 
     }
     catch(error){
