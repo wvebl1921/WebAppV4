@@ -381,7 +381,8 @@ async function loadSheetScores(){
 
         });
 
-        setTimeout(centerBracket,50);
+      calculate();
+      setTimeout(centerBracket,50);
 
     }
     catch(error){
