@@ -478,10 +478,10 @@ await loadSheetScores();
        
     }
 );
-setInterval(
-    loadSheetScores,
-    15000
-);
+// setInterval(
+//     loadSheetScores,
+//     15000
+// );
 
 function centerMatch(topId,bottomId,targetId){
 
