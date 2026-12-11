@@ -458,10 +458,7 @@ document.addEventListener(
 
         calculate();
 
-        setTimeout(
-            centerBracket,
-            25
-        );
+        setTimeout(centerBracket,50);
 
     }
 );
@@ -474,11 +471,8 @@ window.addEventListener(
 
 await loadSheetScores();
 
-        setTimeout(
-            centerBracket,
-            500
-        );
-
+        setTimeout(centerBracket,50);
+       
     }
 );
 setInterval(
