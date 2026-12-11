@@ -335,7 +335,7 @@ function loadScores(){
 
     });
 
-    calculate();
+    updateProgress();
 
 }
 async function loadSheetScores(){
@@ -380,7 +380,7 @@ async function loadSheetScores(){
 
         });
 
-        calculate();
+        updateProgress();
 
     }
     catch(error){
@@ -453,7 +453,7 @@ setTimeout(
 ========================== */
 
 document.addEventListener(
-    "input",
+    "change",
     ()=>{
 
         calculate();
