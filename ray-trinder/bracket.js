@@ -213,6 +213,11 @@ function setPlayer(id,pos,name){
 }
 
 function calculate(){
+   console.log(
+    "m1",
+    document.getElementById("m1p1")?.textContent,
+    document.getElementById("m1p2")?.textContent
+);
 
     /* ROUND 2 */
 
