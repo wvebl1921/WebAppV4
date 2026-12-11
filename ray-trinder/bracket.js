@@ -382,7 +382,6 @@ async function loadSheetScores(){
 
         });
 
-      calculate();
       setTimeout(centerBracket,50);
 
     }
@@ -470,10 +469,12 @@ window.addEventListener(
 
         loadScores();
 
-await loadSheetScores();
+        calculate();
+
+        await loadSheetScores();
 
         setTimeout(centerBracket,50);
-       
+
     }
 );
 // setInterval(
