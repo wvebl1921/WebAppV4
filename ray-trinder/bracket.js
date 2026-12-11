@@ -456,15 +456,6 @@ setTimeout(
 
 document.addEventListener(
     "change",
-    ()=>{
-        console.log("CHANGE EVENT FIRED");
-        calculate();
-        setTimeout(centerBracket,50);
-    }
-);
-
-document.addEventListener(
-    "change",
     (e)=>{
 
         console.log("CHANGE EVENT FIRED");
