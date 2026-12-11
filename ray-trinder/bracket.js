@@ -463,15 +463,24 @@ document.addEventListener(
     }
 );
 
-window.addEventListener(
-    "load",
-    async()=>{
+document.addEventListener(
+    "change",
+    (e)=>{
 
-        loadScores();
+        console.log("CHANGE EVENT FIRED");
 
         calculate();
 
-        await loadSheetScores();
+        const id = e.target.id;
+
+        if(id){
+
+            const matchId =
+                id.replace(/[sb][12]$/,"");
+
+            saveMatchToSheet(matchId);
+
+        }
 
         setTimeout(centerBracket,50);
 
