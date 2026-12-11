@@ -7,7 +7,7 @@ exports.handler = async (event) => {
 
         const response =
             await fetch(
-		"https://script.google.com/macros/s/AKfycbzrXe-rse5dHZd8AmN5TXxF1LWmuHNzO6Qup40HeCYOsyoXYNbzQ0J13toPnLIsPQABZw/exec",
+		"https://script.google.com/macros/s/AKfycbzlO1nsdoe1CAhYuRGTPRNIU-9vv15pDTfc5NRrXX-M5R_FCEEv96TlJbLA8lmBeIjXHg/exec",
                 {
                     method: "POST",
                     headers: {
