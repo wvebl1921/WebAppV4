@@ -444,7 +444,7 @@ async function saveMatchToSheet(matchId){
 }
 
 document.addEventListener(
-"input",
+"change",
 calculate
 );
 
