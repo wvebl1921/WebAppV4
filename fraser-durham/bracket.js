@@ -1,5 +1,5 @@
 // DURHAM CLOUD SAVE WORKING
-// Scores save to Google Sheet
+// Scores save to oogle Sheets
 // Breaks save to Google Sheet
 // LocalStorage backup works
 // Mobile tested
@@ -9,6 +9,9 @@
 // Auto-refresh every 15 seconds
 // Desktop / Mobile sync verified
 // December 7, 2026
+// Changed input so more stable
+// Recording properly on Google sheets
+// December 11, 2026
 
 const PLAYERS = [
 
