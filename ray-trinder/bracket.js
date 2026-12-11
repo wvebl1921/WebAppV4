@@ -293,6 +293,7 @@ saveScores();
 ].forEach(saveMatchToSheet);
 */
    
+}
 function saveScores(){
 
     const scores = {};
