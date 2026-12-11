@@ -279,22 +279,20 @@ function calculate(){
 
 saveScores();
 
+/*
 [
 "m1","m2","m3","m4",
 "m5","m6","m7","m8",
 "m9","m10","m11","m12",
 "m13","m14","m15","m16",
-
 "r1","r2","r3","r4",
 "r5","r6","r7","r8",
-
 "q1","q2","q3","q4",
-
 "s1","s2",
-
 "f1"
 ].forEach(saveMatchToSheet);
-}
+*/
+   
 function saveScores(){
 
     const scores = {};
