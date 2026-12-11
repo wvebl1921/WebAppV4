@@ -335,7 +335,7 @@ function loadScores(){
 
     });
 
-    updateProgress();
+    calculate();
 
 }
 async function loadSheetScores(){
@@ -380,7 +380,7 @@ async function loadSheetScores(){
 
         });
 
-        updateProgress();
+        calculate();
 
     }
     catch(error){
