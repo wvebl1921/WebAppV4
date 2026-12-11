@@ -4,7 +4,7 @@ exports.handler = async () => {
 
         const response =
             await fetch(
-                "https://script.google.com/macros/s/AKfycbyVLhxVF0BufFEjRXVaSZW6DlCG3GXi_1mhnilV1obotDWsr2R4xAptjS8MD6ZUdIAsFg/exec"
+                "https://script.google.com/macros/s/AKfycbzlO1nsdoe1CAhYuRGTPRNIU-9vv15pDTfc5NRrXX-M5R_FCEEv96TlJbLA8lmBeIjXHg/exec"
             );
 
         const result =
