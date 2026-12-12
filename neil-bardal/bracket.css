@@ -57,7 +57,7 @@ h1{
     -webkit-overflow-scrolling:touch;
     width:100%;
     display:flex;
-    justify-content:center;
+    justify-content:flex-start;
 }
 .bracket{
     display:flex;
