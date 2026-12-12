@@ -320,8 +320,6 @@ function saveScores(){
 
 function loadScores(){
 
-console.log("TRINDER DEC 11 TEST");
-
 console.log("Loading From Sheet");
 
     const scores =
