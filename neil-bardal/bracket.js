@@ -320,6 +320,103 @@ function loadScores(){
     calculate();
 
 }
+async function loadSheetScores(){
+
+    try{
+
+        const response =
+            await fetch(API_URL);
+
+        const data =
+            await response.json();
+
+        data.forEach(match=>{
+     
+           const s1 =
+                document.getElementById(
+                    match.matchId + "s1"
+                );
+
+            const s2 =
+                document.getElementById(
+                    match.matchId + "s2"
+                );
+
+            const b1 =
+                document.getElementById(
+                    match.matchId + "b1"
+                );
+
+            const b2 =
+                document.getElementById(
+                    match.matchId + "b2"
+                );
+
+            if(s1) s1.value = match.score1 || "";
+            if(s2) s2.value = match.score2 || "";
+
+            if(b1) b1.value = match.breaks1 || "";
+            if(b2) b2.value = match.breaks2 || "";
+
+        });
+
+    }
+    catch(error){
+
+        console.error(
+            "Sheet Load Error",
+            error
+        );
+
+    }
+
+}
+async function saveMatchToSheet(matchId){
+
+    try{
+
+        await fetch(
+            "/.netlify/functions/saveScoreBardal",
+            {
+
+                method:"POST",
+
+                headers:{
+                    "Content-Type":"application/json"
+                },
+
+                body:JSON.stringify({
+
+                    matchId: matchId,
+
+                    score1:
+                        document.getElementById(matchId+"s1")?.value || "",
+
+                    score2:
+                        document.getElementById(matchId+"s2")?.value || "",
+
+                    breaks1:
+                        document.getElementById(matchId+"b1")?.value || "",
+
+                    breaks2:
+                        document.getElementById(matchId+"b2")?.value || ""
+
+                })
+
+            }
+        );
+
+    }
+    catch(error){
+
+        console.error(
+            "Save Error",
+            error
+        );
+
+    }
+
+}
 setTimeout(
     centerBracket,
     50
@@ -330,24 +427,39 @@ setTimeout(
 ========================== */
 
 document.addEventListener(
-    "input",
-    ()=>{
+    "change",
+    (e)=>{
 
         calculate();
+
+        const id = e.target.id;
+
+        if(id){
+
+            const matchId =
+                id.replace(/[sb][12]$/,"");
+
+            saveMatchToSheet(matchId);
+
+        }
 
         setTimeout(
             centerBracket,
             25
         );
-
     }
 );
-
 window.addEventListener(
     "load",
-    ()=>{
+    async()=>{
 
         loadScores();
+
+        calculate();
+
+        await loadSheetScores();
+
+        calculate();
 
         setTimeout(
             centerBracket,
