@@ -1,4 +1,6 @@
 // Ray Trinder cloud sync added
+// sync to Google Sheet success
+// Dec 11, 2026
 
 const RACE_TO = 400;
 const API_URL =
