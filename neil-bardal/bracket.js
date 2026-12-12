@@ -1,4 +1,59 @@
 const RACE_TO = 400;
+
+const STORAGE_KEY = "neil-bardal";
+const LOAD_URL = "/.netlify/functions/loadScoreBardal";
+const SAVE_URL = "/.netlify/functions/saveScoreBardal";
+
+/* How often (seconds) the page checks the Sheet for other players' results */
+const REFRESH_SECONDS = 60;
+
+/* Every match id, in order (31 matches) */
+const ALL_MATCHES = [
+    "m1","m2","m3","m4","m5","m6","m7","m8",
+    "m9","m10","m11","m12","m13","m14","m15","m16",
+    "r1","r2","r3","r4","r5","r6","r7","r8",
+    "q1","q2","q3","q4",
+    "s1","s2",
+    "f1"
+];
+
+/* ==========================
+   EXTRA STYLES
+   (save messages + Android scroll fix)
+========================== */
+
+document.head.insertAdjacentHTML("beforeend", `
+<style>
+.save-status{
+    font-size:11px;
+    text-align:center;
+    padding:3px;
+    min-height:14px;
+    color:#666;
+}
+.save-status.saved{
+    color:#28a745;
+    font-weight:bold;
+}
+.save-status.error{
+    color:#c00;
+    font-weight:bold;
+    text-decoration:underline;
+    cursor:pointer;
+}
+.bracket-wrapper{
+    overflow-anchor:none;   /* stops Chrome/Android jumping the scroll */
+}
+#loadWarning{
+    display:none;
+    text-align:center;
+    color:#c00;
+    font-weight:bold;
+    margin-bottom:10px;
+}
+</style>
+`);
+
 /* ==========================
    MATCH TEMPLATE
 ========================== */
@@ -15,71 +70,71 @@ function createMatch(id,p1,p2,isRound1=false){
         <div class="player-wrap">
 
             <div class="player">
-                <span id="${id}p1">
-                    ${isRound1 ? p1.name : p1}
-                </span>
+                <span id="${id}p1">${isRound1 ? p1.name : p1}</span>
 
                 <input
                     class="score"
                     id="${id}s1"
                     type="number"
+                    inputmode="numeric"
                 >
             </div>
 
-           ${isRound1 ? `
-    <div class="phone">
-        ${p1.phone}
-    </div>
+            ${isRound1 ? `
+            <div class="phone">
+                ${p1.phone}
+            </div>
 
-    <div class="handicap">
-        HCP: ${p1.handicap}
-    </div>
-` : ``}
+            <div class="handicap">
+                HCP: ${p1.handicap}
+            </div>
+            ` : ``}
 
-<input
-    type="text"
-    class="breaks"
-    id="${id}b1"
-    placeholder="Breaks"
-/>
+            <input
+                type="text"
+                class="breaks"
+                id="${id}b1"
+                placeholder="Breaks"
+            />
 
-</div>
+        </div>
 
         <div class="player-wrap">
 
             <div class="player">
-                <span id="${id}p2">
-                    ${isRound1 ? p2.name : p2}
-                </span>
+                <span id="${id}p2">${isRound1 ? p2.name : p2}</span>
 
                 <input
                     class="score"
                     id="${id}s2"
                     type="number"
+                    inputmode="numeric"
                 >
             </div>
 
-           ${isRound1 ? `
-    <div class="phone">
-        ${p2.phone}
+            ${isRound1 ? `
+            <div class="phone">
+                ${p2.phone}
+            </div>
+
+            <div class="handicap">
+                HCP: ${p2.handicap}
+            </div>
+            ` : ``}
+
+            <input
+                type="text"
+                class="breaks"
+                id="${id}b2"
+                placeholder="Breaks"
+            />
+
+        </div>
+
+        <div class="save-status" id="${id}status"></div>
+
     </div>
-
-    <div class="handicap">
-        HCP: ${p2.handicap}
-    </div>
-` : ``}
-
-<input
-    type="text"
-    class="breaks"
-    id="${id}b2"
-    placeholder="Breaks"
-/>
-
-</div>
-
-</div>
-`;
+    `;
 }
 
 /* ==========================
@@ -87,68 +142,36 @@ function createMatch(id,p1,p2,isRound1=false){
 ========================== */
 
 for(let i=0;i<16;i++){
-
     document.getElementById("round1")
     .insertAdjacentHTML(
         "beforeend",
-        createMatch(
-            `m${i+1}`,
-            PLAYERS[i*2],
-            PLAYERS[i*2+1],
-            true
-        )
+        createMatch(`m${i+1}`, PLAYERS[i*2], PLAYERS[i*2+1], true)
     );
-
 }
 
 for(let i=0;i<8;i++){
-
     document.getElementById("round2")
-    .insertAdjacentHTML(
-        "beforeend",
-        createMatch(
-            `r${i+1}`,
-            "Winner",
-            "Winner"
-        )
-    );
-
+    .insertAdjacentHTML("beforeend", createMatch(`r${i+1}`, "Winner", "Winner"));
 }
 
 for(let i=0;i<4;i++){
-
     document.getElementById("quarters")
-    .insertAdjacentHTML(
-        "beforeend",
-        createMatch(
-            `q${i+1}`,
-            "Winner",
-            "Winner"
-        )
-    );
-
+    .insertAdjacentHTML("beforeend", createMatch(`q${i+1}`, "Winner", "Winner"));
 }
 
 for(let i=0;i<2;i++){
-
     document.getElementById("semis")
-    .insertAdjacentHTML(
-        "beforeend",
-        createMatch(
-            `s${i+1}`,
-            "Winner",
-            "Winner"
-        )
-    );
-
+    .insertAdjacentHTML("beforeend", createMatch(`s${i+1}`, "Winner", "Winner"));
 }
 
-document.getElementById("final")
-.innerHTML =
-createMatch(
-    "f1",
-    "Winner",
-    "Winner"
+document.getElementById("final").innerHTML =
+    createMatch("f1", "Winner", "Winner");
+
+/* Warning line shown if the Sheet can't be reached */
+document.getElementById("progressContainer")
+.insertAdjacentHTML(
+    "beforebegin",
+    `<div id="loadWarning">Couldn't load the latest results. Showing what this device last saw.</div>`
 );
 
 /* ==========================
@@ -157,38 +180,25 @@ createMatch(
 
 function getWinner(id){
 
-    const p1 =
-        document.getElementById(id+"p1")
-        ?.textContent.trim();
-
-    const p2 =
-        document.getElementById(id+"p2")
-        ?.textContent.trim();
+    const p1 = document.getElementById(id+"p1")?.textContent.trim();
+    const p2 = document.getElementById(id+"p2")?.textContent.trim();
 
     if(p1 === "BYE") return p2;
-
     if(p2 === "BYE") return p1;
 
-    const s1 =
-        parseInt(
-            document.getElementById(id+"s1").value
-        ) || 0;
+    const s1 = parseInt(document.getElementById(id+"s1").value) || 0;
+    const s2 = parseInt(document.getElementById(id+"s2").value) || 0;
 
-    const s2 =
-        parseInt(
-            document.getElementById(id+"s2").value
-        ) || 0;
-
-    if(s1 >= RACE_TO && s1 > s2){
-        return p1;
-    }
-
-    if(s2 >= RACE_TO && s2 > s1){
-        return p2;
-    }
+    if(s1 >= RACE_TO && s1 > s2) return p1;
+    if(s2 >= RACE_TO && s2 > s1) return p2;
 
     return null;
+}
 
+/* A real result - not an empty "Winner" placeholder */
+function realWinner(id){
+    const w = getWinner(id);
+    return (w && w !== "Winner") ? w : null;
 }
 
 /* ==========================
@@ -197,162 +207,318 @@ function getWinner(id){
 
 function setPlayer(id,pos,name){
 
-    const el =
-        document.getElementById(id+pos);
+    const el = document.getElementById(id+pos);
+    if(!el) return;
 
-    if(el && name){
-        el.textContent = name;
-    }
-
+    /* If a score is changed or cleared, the spot goes back to "Winner" */
+    el.textContent = name || "Winner";
 }
 
 function calculate(){
 
     /* ROUND 2 */
-
-    setPlayer("r1","p1",getWinner("m1"));
-    setPlayer("r1","p2",getWinner("m2"));
-
-    setPlayer("r2","p1",getWinner("m3"));
-    setPlayer("r2","p2",getWinner("m4"));
-
-    setPlayer("r3","p1",getWinner("m5"));
-    setPlayer("r3","p2",getWinner("m6"));
-
-    setPlayer("r4","p1",getWinner("m7"));
-    setPlayer("r4","p2",getWinner("m8"));
-
-    setPlayer("r5","p1",getWinner("m9"));
-    setPlayer("r5","p2",getWinner("m10"));
-
-    setPlayer("r6","p1",getWinner("m11"));
-    setPlayer("r6","p2",getWinner("m12"));
-
-    setPlayer("r7","p1",getWinner("m13"));
-    setPlayer("r7","p2",getWinner("m14"));
-
-    setPlayer("r8","p1",getWinner("m15"));
-    setPlayer("r8","p2",getWinner("m16"));
+    for(let i=1;i<=8;i++){
+        setPlayer(`r${i}`,"p1",realWinner(`m${i*2-1}`));
+        setPlayer(`r${i}`,"p2",realWinner(`m${i*2}`));
+    }
 
     /* QUARTERS */
-
-    setPlayer("q1","p1",getWinner("r1"));
-    setPlayer("q1","p2",getWinner("r2"));
-
-    setPlayer("q2","p1",getWinner("r3"));
-    setPlayer("q2","p2",getWinner("r4"));
-
-    setPlayer("q3","p1",getWinner("r5"));
-    setPlayer("q3","p2",getWinner("r6"));
-
-    setPlayer("q4","p1",getWinner("r7"));
-    setPlayer("q4","p2",getWinner("r8"));
+    for(let i=1;i<=4;i++){
+        setPlayer(`q${i}`,"p1",realWinner(`r${i*2-1}`));
+        setPlayer(`q${i}`,"p2",realWinner(`r${i*2}`));
+    }
 
     /* SEMIS */
-
-    setPlayer("s1","p1",getWinner("q1"));
-    setPlayer("s1","p2",getWinner("q2"));
-
-    setPlayer("s2","p1",getWinner("q3"));
-    setPlayer("s2","p2",getWinner("q4"));
+    for(let i=1;i<=2;i++){
+        setPlayer(`s${i}`,"p1",realWinner(`q${i*2-1}`));
+        setPlayer(`s${i}`,"p2",realWinner(`q${i*2}`));
+    }
 
     /* FINAL */
-
-    setPlayer("f1","p1",getWinner("s1"));
-    setPlayer("f1","p2",getWinner("s2"));
+    setPlayer("f1","p1",realWinner("s1"));
+    setPlayer("f1","p2",realWinner("s2"));
 
     /* CHAMPION */
+    document.getElementById("championName").textContent =
+        realWinner("f1") || "TBD";
 
-    const champion =
-        getWinner("f1");
-
-    document.getElementById(
-    "championName"
-).textContent =
-    champion || "TBD";
-
-saveScores();
-
+    updateProgress();
+    saveScores();
 }
+
+/* ==========================
+   PROGRESS BAR
+========================== */
+
+function updateProgress(){
+
+    let done = 0;
+
+    ALL_MATCHES.forEach(id=>{
+        const box = document.getElementById(id);
+        const complete = !!realWinner(id);
+        if(box) box.classList.toggle("complete", complete);
+        if(complete) done++;
+    });
+
+    document.getElementById("progressText").textContent =
+        `Tournament Progress: ${done} / ${ALL_MATCHES.length} Matches Complete`;
+
+    document.getElementById("progressFill").style.width =
+        Math.round(done / ALL_MATCHES.length * 100) + "%";
+}
+
+/* ==========================
+   SAVE ON THIS DEVICE (backup)
+========================== */
+
 function saveScores(){
 
     const scores = {};
 
-    document
-    .querySelectorAll(".score, .breaks")
-    .forEach(box=>{
-
+    document.querySelectorAll(".score, .breaks").forEach(box=>{
         scores[box.id] = box.value;
-
     });
 
-    localStorage.setItem(
-        "neil-bardal",
-        JSON.stringify(scores)
-    );
-
+    try{
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(scores));
+    }catch(e){
+        /* some phones block storage inside embedded pages - the Sheet still saves */
+    }
 }
 
 function loadScores(){
 
-    const scores =
-        JSON.parse(
-            localStorage.getItem(
-                "neil-bardal"
-            ) || "{}"
-        );
+    let scores = {};
 
-    document
-    .querySelectorAll(".score, .breaks")
-    .forEach(box=>{
+    try{
+        scores = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    }catch(e){
+        scores = {};
+    }
 
+    document.querySelectorAll(".score, .breaks").forEach(box=>{
         if(scores[box.id] !== undefined){
-
             box.value = scores[box.id];
-
         }
-
     });
 
     calculate();
-
 }
-setTimeout(
-    centerBracket,
-    50
-);
+
+/* ==========================
+   SAVE MESSAGES UNDER EACH MATCH
+========================== */
+
+const pendingTimers = {};
+const unsaved = new Set();
+
+function setStatus(matchId,state,text){
+
+    const el = document.getElementById(matchId+"status");
+    if(!el) return;
+
+    el.className = "save-status " + state;
+    el.textContent = text;
+    el.onclick = (state === "error") ? ()=>saveMatchToSheet(matchId) : null;
+}
+
+/* ==========================
+   LOAD FROM GOOGLE SHEET
+========================== */
+
+async function loadSheetScores(){
+
+    try{
+
+        const response = await fetch(LOAD_URL, { cache:"no-store" });
+
+        if(!response.ok){
+            throw new Error("Server replied " + response.status);
+        }
+
+        const data = await response.json();
+
+        if(!Array.isArray(data)){
+            throw new Error("Unexpected data from Sheet");
+        }
+
+        const active = document.activeElement;
+
+        data.forEach(match=>{
+
+            const id = String(match.matchId || "").trim();
+
+            /* Don't overwrite a match someone is typing in on this device */
+            if(!id || unsaved.has(id)) return;
+
+            [
+                ["s1","score1"],
+                ["s2","score2"],
+                ["b1","breaks1"],
+                ["b2","breaks2"]
+            ].forEach(([suffix,key])=>{
+
+                const box = document.getElementById(id+suffix);
+                if(!box || box === active) return;
+
+                const value = match[key];
+                box.value = (value === undefined || value === null) ? "" : String(value);
+            });
+        });
+
+        document.getElementById("loadWarning").style.display = "none";
+        return true;
+    }
+    catch(error){
+
+        console.error("Sheet Load Error", error);
+        document.getElementById("loadWarning").style.display = "block";
+        return false;
+    }
+}
+
+/* ==========================
+   SAVE TO GOOGLE SHEET
+========================== */
+
+async function saveMatchToSheet(matchId){
+
+    clearTimeout(pendingTimers[matchId]);
+    setStatus(matchId,"","Saving…");
+
+    try{
+
+        const response = await fetch(SAVE_URL, {
+            method:"POST",
+            keepalive:true,   /* finishes even if the page is closed */
+            headers:{ "Content-Type":"application/json" },
+            body:JSON.stringify({
+                matchId: matchId,
+                score1:  document.getElementById(matchId+"s1")?.value || "",
+                score2:  document.getElementById(matchId+"s2")?.value || "",
+                breaks1: document.getElementById(matchId+"b1")?.value || "",
+                breaks2: document.getElementById(matchId+"b2")?.value || ""
+            })
+        });
+
+        if(!response.ok){
+            throw new Error("Server replied " + response.status);
+        }
+
+        unsaved.delete(matchId);
+        setStatus(matchId,"saved","✓ Saved");
+
+        setTimeout(()=>{
+            const el = document.getElementById(matchId+"status");
+            if(el && el.classList.contains("saved")) setStatus(matchId,"","");
+        }, 4000);
+    }
+    catch(error){
+
+        console.error("Save Error", matchId, error);
+        setStatus(matchId,"error","Not saved – tap here to try again");
+    }
+}
+
+/* ==========================
+   SCROLLING (Android fix)
+========================== */
+
+const wrapper = document.querySelector(".bracket-wrapper");
+
+/* Once the person swipes, leave their scroll position alone */
+["touchstart","pointerdown","wheel"].forEach(evt=>{
+    wrapper.addEventListener(evt, ()=>{ wrapper.dataset.touched = "1"; }, { passive:true });
+});
+
+function resetScroll(){
+    if(wrapper && !wrapper.dataset.touched){
+        wrapper.scrollLeft = 0;   /* start at Round 1 */
+    }
+}
 
 /* ==========================
    EVENTS
 ========================== */
 
-document.addEventListener(
-    "input",
-    ()=>{
+function isScoreBox(el){
+    return el && el.matches && el.matches(".score, .breaks");
+}
 
+function matchIdFromBox(box){
+    return box.id.replace(/[sb][12]$/,"");
+}
+
+/* While typing: save automatically 1.5 seconds after they stop */
+document.addEventListener("input", (e)=>{
+
+    if(!isScoreBox(e.target)) return;
+
+    const matchId = matchIdFromBox(e.target);
+
+    unsaved.add(matchId);
+    calculate();
+    setStatus(matchId,"","Not saved yet…");
+
+    clearTimeout(pendingTimers[matchId]);
+    pendingTimers[matchId] = setTimeout(()=>saveMatchToSheet(matchId), 1500);
+});
+
+/* When they leave the box: save right away */
+document.addEventListener("change", (e)=>{
+
+    if(!isScoreBox(e.target)) return;
+
+    calculate();
+    saveMatchToSheet(matchIdFromBox(e.target));
+
+    setTimeout(centerBracket, 25);
+});
+
+/* If they close the page or switch apps, save anything waiting */
+document.addEventListener("visibilitychange", ()=>{
+    if(document.visibilityState === "hidden"){
+        unsaved.forEach(matchId=>saveMatchToSheet(matchId));
+    }
+});
+
+window.addEventListener("load", async ()=>{
+
+    loadScores();
+    centerBracket();
+    resetScroll();
+
+    await loadSheetScores();
+    calculate();
+
+    setTimeout(()=>{
+        centerBracket();
+        resetScroll();
+    }, 300);
+});
+
+/* Check the Sheet regularly so everyone sees new results */
+setInterval(async ()=>{
+
+    if(document.visibilityState !== "visible") return;
+
+    const ok = await loadSheetScores();
+
+    if(ok){
         calculate();
-
-        setTimeout(
-            centerBracket,
-            25
-        );
-
+        centerBracket();
     }
-);
 
-window.addEventListener(
-    "load",
-    ()=>{
+}, REFRESH_SECONDS * 1000);
 
-        loadScores();
+window.addEventListener("resize", ()=>{
+    setTimeout(centerBracket, 100);
+});
 
-        setTimeout(
-            centerBracket,
-            500
-        );
-
-    }
-);
+/* ==========================
+   LINE UP THE MATCHES
+========================== */
 
 function centerMatch(topId,bottomId,targetId){
 
@@ -360,72 +526,36 @@ function centerMatch(topId,bottomId,targetId){
     const bottom = document.getElementById(bottomId);
     const target = document.getElementById(targetId);
 
-    if(!top || !bottom || !target){
-        return;
-    }
+    if(!top || !bottom || !target) return;
 
-    const topCenter =
-        top.offsetTop + (top.offsetHeight / 2);
-
-    const bottomCenter =
-        bottom.offsetTop + (bottom.offsetHeight / 2);
-
-    const targetHeight =
-        target.offsetHeight;
+    const topCenter = top.offsetTop + (top.offsetHeight / 2);
+    const bottomCenter = bottom.offsetTop + (bottom.offsetHeight / 2);
 
     target.style.position = "absolute";
-
     target.style.top =
-        ((topCenter + bottomCenter) / 2) -
-        (targetHeight / 2) + "px";
+        ((topCenter + bottomCenter) / 2) - (target.offsetHeight / 2) + "px";
 }
+
 function centerBracket(){
 
-    centerMatch("m1","m2","r1");
-    centerMatch("m3","m4","r2");
-    centerMatch("m5","m6","r3");
-    centerMatch("m7","m8","r4");
-    centerMatch("m9","m10","r5");
-    centerMatch("m11","m12","r6");
-    centerMatch("m13","m14","r7");
-    centerMatch("m15","m16","r8");
-
-    centerMatch("r1","r2","q1");
-    centerMatch("r3","r4","q2");
-    centerMatch("r5","r6","q3");
-    centerMatch("r7","r8","q4");
-
-    centerMatch("q1","q2","s1");
-    centerMatch("q3","q4","s2");
+    for(let i=1;i<=8;i++) centerMatch(`m${i*2-1}`,`m${i*2}`,`r${i}`);
+    for(let i=1;i<=4;i++) centerMatch(`r${i*2-1}`,`r${i*2}`,`q${i}`);
+    for(let i=1;i<=2;i++) centerMatch(`q${i*2-1}`,`q${i*2}`,`s${i}`);
 
     centerMatch("s1","s2","f1");
 
     positionChampion();
 }
-window.addEventListener(
-    "resize",
-    ()=>{
-        setTimeout(
-            centerBracket,
-            100
-        );
-    }
-);
+
 function positionChampion(){
 
-    const finalMatch =
-        document.getElementById("f1");
+    const finalMatch = document.getElementById("f1");
+    const champion = document.querySelector(".champion-section");
 
-    const champion =
-        document.querySelector(".champion-section");
-
-    if(!finalMatch || !champion){
-        return;
-    }
+    if(!finalMatch || !champion) return;
 
     champion.style.position = "absolute";
-
-    champion.style.top =
-        (finalMatch.offsetTop + 220) + "px";
-
+    champion.style.top = (finalMatch.offsetTop + 220) + "px";
 }
+
+setTimeout(centerBracket, 50);
