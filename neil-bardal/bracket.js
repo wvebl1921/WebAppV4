@@ -1,4 +1,7 @@
 const RACE_TO = 400;
+const API_URL =
+"/.netlify/functions/loadScoreBardal";
+
 /* ==========================
    MATCH TEMPLATE
 ========================== */
