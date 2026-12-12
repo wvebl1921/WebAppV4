@@ -3,6 +3,7 @@ body{
     margin:0;
     padding:20px;
     background:#f5f5f5;
+    overflow-x:hidden;      /* the page itself never scrolls sideways... */
 }
 .container{
     max-width:100%;
@@ -49,26 +50,36 @@ h1{
 
 /* ==========================
    BRACKET LAYOUT
+   ...only the bracket box scrolls sideways
 ========================== */
 
 .bracket-wrapper{
+    display:block;                 /* was flex - flex can squeeze the bracket */
+    width:100%;
+    max-width:100%;
     overflow-x:auto;
     overflow-y:hidden;
     -webkit-overflow-scrolling:touch;
-    width:100%;
-    display:flex;
-    justify-content:flex-start;
+    touch-action:pan-x pan-y;      /* lets Android swipe sideways AND up/down */
+    overscroll-behavior-x:contain; /* swipe stays in the bracket, not the page */
+    padding-bottom:10px;           /* room for the scrollbar */
 }
+
 .bracket{
     display:flex;
     gap:4px;
     justify-content:flex-start;
     align-items:flex-start;
+    width:max-content;             /* always as wide as all rounds together */
+    min-width:max-content;
+    margin-left:0;
 }
+
 .round{
     display:flex;
     flex-direction:column;
     position:relative;
+    flex:0 0 auto;                 /* rounds never shrink */
     min-width:250px;
     min-height:500px;
 }
@@ -99,20 +110,6 @@ h1{
 #round1 .match{
     margin-bottom:15px;
 }
-
-/*
-#round2 .match{
-    margin-bottom:100px;
-}
-
-#quarters .match{
-    margin-bottom:250px;
-}
-
-#semis .match{
-    margin-bottom:550px;
-}
-*/
 
 #final{
     margin-top:0;
@@ -163,7 +160,10 @@ h1{
 
 .player span{
     flex:1;
+    min-width:0;                   /* long names get "..." instead of pushing the box wider */
     white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
     font-size:14px;
     font-weight:normal;
 }
@@ -175,11 +175,25 @@ h1{
 
 .breaks{
     width:95%;
-    margin-top:4px;
-    margin-bottom:4px;
-    padding:4px;
+    margin-top:2px;
+    margin-bottom:2px;
+    padding:2px;
     font-size:10px;
     box-sizing:border-box;
+}
+
+.phone{
+    font-size:10px;
+    color:#555;
+    padding:1px 6px;
+    line-height:1;
+}
+
+.handicap{
+    font-size:11px;
+    color:#003366;
+    padding:1px 6px 2px 6px;
+    line-height:1;
 }
 
 /* ==========================
@@ -218,33 +232,26 @@ h1{
 
 /* ==========================
    DESKTOP ONLY SCALING
+   (zoom shrinks the real size, so scrolling still lines up;
+   the old transform:scale did not, and centred the bracket)
 ========================== */
 
-@media (min-width:769px){
-
+@media (min-width:769px) and (hover:hover){
     .bracket{
-        transform:scale(0.87);
-        transform-origin:top center;
+        zoom:0.87;
     }
-
 }
+
+/* ==========================
+   PHONES / SMALL SCREENS
+========================== */
 
 @media (max-width:768px){
 
-    .bracket-wrapper{
-    overflow-x:auto;
-    overflow-y:hidden;
-    -webkit-overflow-scrolling:touch;
-    width:100%;
+    body{
+        padding:10px;
+    }
 
-    scroll-behavior:auto;
-}
-
-.bracket{
-min-width:max-content;
-justify-content:flex-start;
-margin-left:0;
-}
     .round{
         min-width:220px;
         min-height:auto;
@@ -283,33 +290,12 @@ margin-left:0;
     .champion-card{
         width:220px;
     }
-
-}
-.phone{
-    font-size:10px;
-    color:#555;
-    padding:1px 4px 2px 4px;
-    line-height:1.1;
 }
 
-.breaks{
-    width:95%;
-    margin-top:2px;
-    margin-bottom:2px;
-    padding:2px;
-    font-size:10px;
-}
-
-.handicap{
-    font-size:11px;
-    color:#003366;
-    padding:1px 6px 2px 6px;
-    line-height:1;
-}
-
-.phone{
-    font-size:10px;
-    color:#555;
-    padding:1px 6px;
-    line-height:1;
+/* Touch screens: 16px text in boxes stops iPhones zooming in when tapped */
+@media (hover:none){
+    .score,
+    .breaks{
+        font-size:16px;
+    }
 }
