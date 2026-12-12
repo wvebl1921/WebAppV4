@@ -1,3 +1,5 @@
+// add saveScoreBardal function
+
 exports.handler = async (event) => {
 
     try {
@@ -7,7 +9,7 @@ exports.handler = async (event) => {
 
         const response =
             await fetch(
-                "https://script.google.com/macros/s/AKfycbwaNn4p3HEdEaHNwdZkCwL1BtYRkRCOzWpaLrwcfo7cdwyqbCrSllSmK-KUg3DZrVe9/exec",
+		"https://script.google.com/macros/s/AKfycbyJ_q7DYNGaI8BdxSPDsPD-wWiXHhaELwvOLdRhnl830sh9F84OyuOTNSIxcdJLGa3WGw/exec",
                 {
                     method: "POST",
                     headers: {
