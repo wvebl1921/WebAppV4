@@ -384,6 +384,8 @@ async function loadSheetScores(){
 
 async function saveMatchToSheet(matchId){
 
+    console.log("Saving Match:", matchId);
+
     clearTimeout(pendingTimers[matchId]);
     setStatus(matchId,"","Saving…");
 
