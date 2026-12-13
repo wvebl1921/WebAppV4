@@ -7,7 +7,7 @@ const SAVE_URL = "/.netlify/functions/saveScoreMcLean";
 /* How often (seconds) the page checks the Sheet for other players' results */
 const REFRESH_SECONDS = 60;
 
-/* Every match id, in order (31 matches) */
+/* Every match id, in order (15 matches) */
 const ALL_MATCHES = [
     "m1","m2","m3","m4",
     "m5","m6","m7","m8",
