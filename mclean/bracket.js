@@ -148,11 +148,6 @@ for(let i=0;i<8;i++){
     );
 }
 
-for(let i=0;i<8;i++){
-    document.getElementById("round2")
-    .insertAdjacentHTML("beforeend", createMatch(`r${i+1}`, "Winner", "Winner"));
-}
-
 for(let i=0;i<4;i++){
     document.getElementById("quarters")
     .insertAdjacentHTML("beforeend", createMatch(`q${i+1}`, "Winner", "Winner"));
@@ -215,16 +210,19 @@ function setPlayer(id,pos,name){
 
 function calculate(){
 
-    /* ROUND 2 */
-    for(let i=1;i<=8;i++){
-        setPlayer(`r${i}`,"p1",realWinner(`m${i*2-1}`));
-        setPlayer(`r${i}`,"p2",realWinner(`m${i*2}`));
-    }
-
     /* QUARTERS */
-    for(let i=1;i<=4;i++){
-        setPlayer(`q${i}`,"p1",realWinner(`r${i*2-1}`));
-        setPlayer(`q${i}`,"p2",realWinner(`r${i*2}`));
+
+setPlayer("q1","p1",realWinner("m1"));
+setPlayer("q1","p2",realWinner("m2"));
+
+setPlayer("q2","p1",realWinner("m3"));
+setPlayer("q2","p2",realWinner("m4"));
+
+setPlayer("q3","p1",realWinner("m5"));
+setPlayer("q3","p2",realWinner("m6"));
+
+setPlayer("q4","p1",realWinner("m7"));
+setPlayer("q4","p2",realWinner("m8"));
     }
 
     /* SEMIS */
