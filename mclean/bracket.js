@@ -212,37 +212,40 @@ function calculate(){
 
     /* QUARTERS */
 
-setPlayer("q1","p1",realWinner("m1"));
-setPlayer("q1","p2",realWinner("m2"));
+    setPlayer("q1","p1",realWinner("m1"));
+    setPlayer("q1","p2",realWinner("m2"));
 
-setPlayer("q2","p1",realWinner("m3"));
-setPlayer("q2","p2",realWinner("m4"));
+    setPlayer("q2","p1",realWinner("m3"));
+    setPlayer("q2","p2",realWinner("m4"));
 
-setPlayer("q3","p1",realWinner("m5"));
-setPlayer("q3","p2",realWinner("m6"));
+    setPlayer("q3","p1",realWinner("m5"));
+    setPlayer("q3","p2",realWinner("m6"));
 
-setPlayer("q4","p1",realWinner("m7"));
-setPlayer("q4","p2",realWinner("m8"));
-    }
+    setPlayer("q4","p1",realWinner("m7"));
+    setPlayer("q4","p2",realWinner("m8"));
 
     /* SEMIS */
-    for(let i=1;i<=2;i++){
-        setPlayer(`s${i}`,"p1",realWinner(`q${i*2-1}`));
-        setPlayer(`s${i}`,"p2",realWinner(`q${i*2}`));
-    }
+
+    setPlayer("s1","p1",realWinner("q1"));
+    setPlayer("s1","p2",realWinner("q2"));
+
+    setPlayer("s2","p1",realWinner("q3"));
+    setPlayer("s2","p2",realWinner("q4"));
 
     /* FINAL */
+
     setPlayer("f1","p1",realWinner("s1"));
     setPlayer("f1","p2",realWinner("s2"));
 
     /* CHAMPION */
+
     document.getElementById("championName").textContent =
         realWinner("f1") || "TBD";
 
     updateProgress();
     saveScores();
-}
 
+}
 /* ==========================
    PROGRESS BAR
 ========================== */
@@ -537,9 +540,13 @@ function centerMatch(topId,bottomId,targetId){
 
 function centerBracket(){
 
-    for(let i=1;i<=8;i++) centerMatch(`m${i*2-1}`,`m${i*2}`,`r${i}`);
-    for(let i=1;i<=4;i++) centerMatch(`r${i*2-1}`,`r${i*2}`,`q${i}`);
-    for(let i=1;i<=2;i++) centerMatch(`q${i*2-1}`,`q${i*2}`,`s${i}`);
+    centerMatch("m1","m2","q1");
+    centerMatch("m3","m4","q2");
+    centerMatch("m5","m6","q3");
+    centerMatch("m7","m8","q4");
+
+    centerMatch("q1","q2","s1");
+    centerMatch("q3","q4","s2");
 
     centerMatch("s1","s2","f1");
 
