@@ -559,4 +559,3 @@ function positionChampion(){
 }
 
 setTimeout(centerBracket, 50);
-}
