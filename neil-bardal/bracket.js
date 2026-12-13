@@ -5,7 +5,7 @@ const LOAD_URL = "/.netlify/functions/loadScoreBardal";
 const SAVE_URL = "/.netlify/functions/saveScoreBardal";
 
 /* How often (seconds) the page checks the Sheet for other players' results */
-const REFRESH_SECONDS = 60;
+const REFRESH_SECONDS = 10;
 
 /* Every match id, in order (31 matches) */
 const ALL_MATCHES = [
