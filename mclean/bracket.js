@@ -414,7 +414,9 @@ async function saveMatchToSheet(matchId){
         document.getElementById(matchId+"b1")?.value || "",
 
     breaks2:
-        document.getElementById(matchId+"b2")?.value || ""
+        document.getElementById(matchId+"b2")?.value || "",
+
+    locked:""
 })
         });
 
