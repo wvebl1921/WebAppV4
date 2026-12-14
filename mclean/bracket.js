@@ -396,12 +396,26 @@ async function saveMatchToSheet(matchId){
             keepalive:true,   /* finishes even if the page is closed */
             headers:{ "Content-Type":"application/json" },
             body:JSON.stringify({
-                matchId: matchId,
-                score1:  document.getElementById(matchId+"s1")?.value || "",
-                score2:  document.getElementById(matchId+"s2")?.value || "",
-                breaks1: document.getElementById(matchId+"b1")?.value || "",
-                breaks2: document.getElementById(matchId+"b2")?.value || ""
-            })
+    matchId: matchId,
+
+    player1:
+        document.getElementById(matchId+"p1")?.textContent || "",
+
+    player2:
+        document.getElementById(matchId+"p2")?.textContent || "",
+
+    score1:
+        document.getElementById(matchId+"s1")?.value || "",
+
+    score2:
+        document.getElementById(matchId+"s2")?.value || "",
+
+    breaks1:
+        document.getElementById(matchId+"b1")?.value || "",
+
+    breaks2:
+        document.getElementById(matchId+"b2")?.value || ""
+})
         });
 
         if(!response.ok){
