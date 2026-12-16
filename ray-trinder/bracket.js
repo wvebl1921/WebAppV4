@@ -408,7 +408,10 @@ async function loadSheetScores(){
 
         });
 
-      setTimeout(centerBracket,50);
+        // Recalculate winners after Google Sheets loads
+        calculate();
+
+        setTimeout(centerBracket,50);
 
     }
     catch(error){
@@ -488,30 +491,161 @@ setTimeout(
     centerBracket,
     50
 );
+/* =====================================
+   AUTOMATIC PLAYER NAME SYNCHRONIZATION
+===================================== */
+
+const TRINDER_MATCH_IDS = [
+    "m1","m2","m3","m4",
+    "m5","m6","m7","m8",
+    "m9","m10","m11","m12",
+    "m13","m14","m15","m16",
+    "r1","r2","r3","r4",
+    "r5","r6","r7","r8",
+    "q1","q2","q3","q4",
+    "s1","s2","f1"
+];
+
+function getMatchPlayerNames(matchId) {
+
+    return {
+        player1:
+            document.getElementById(matchId + "p1")
+                ?.textContent.trim() || "",
+
+        player2:
+            document.getElementById(matchId + "p2")
+                ?.textContent.trim() || ""
+    };
+
+}
+
+async function savePlayerNamesToSheet(matchId) {
+
+    const names = getMatchPlayerNames(matchId);
+
+    try {
+
+        const response = await fetch(
+            "/.netlify/functions/saveScoreTrinder",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    matchId: matchId,
+                    player1: names.player1,
+                    player2: names.player2
+                })
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error(
+                "HTTP " + response.status
+            );
+        }
+
+        const result = await response.json();
+
+        if (result.success !== true) {
+            throw new Error(
+                result.error || "Player save failed"
+            );
+        }
+
+        console.log(
+            "Player names synchronized:",
+            matchId
+        );
+
+    } catch(error) {
+
+        console.error(
+            "Player synchronization error:",
+            matchId,
+            error
+        );
+
+    }
+
+}
 /* ==========================
    EVENTS
 ========================== */
 
 document.addEventListener(
     "change",
-    (e)=>{
+    async (e) => {
 
-        console.log("CHANGE EVENT FIRED");
-
-        calculate();
+        if (
+            !e.target.matches(
+                "input.score, input.breaks"
+            )
+        ) {
+            return;
+        }
 
         const id = e.target.id;
 
-        if(id){
+        if (!/[sb][12]$/.test(id)) {
+            return;
+        }
 
-            const matchId =
-                id.replace(/[sb][12]$/,"");
+        const matchId =
+            id.replace(/[sb][12]$/, "");
 
-            saveMatchToSheet(matchId);
+        if (!TRINDER_MATCH_IDS.includes(matchId)) {
+            return;
+        }
+
+        console.log(
+            "CHANGE EVENT FIRED:",
+            matchId
+        );
+
+        // Remember player names before recalculation
+
+        const previousNames = {};
+
+        TRINDER_MATCH_IDS.forEach(id => {
+            previousNames[id] =
+                getMatchPlayerNames(id);
+        });
+
+        // Recalculate winner advancement
+
+        calculate();
+
+        // Save the match that was edited
+
+        await saveMatchToSheet(matchId);
+
+        // Update only advancing matches
+        // whose player names have changed
+
+        for (const id of TRINDER_MATCH_IDS) {
+
+            if (id.startsWith("m")) {
+                continue;
+            }
+
+            const before = previousNames[id];
+            const after = getMatchPlayerNames(id);
+
+            if (
+                before.player1 !== after.player1 ||
+                before.player2 !== after.player2
+            ) {
+
+                await savePlayerNamesToSheet(id);
+
+            }
 
         }
 
-        setTimeout(centerBracket,50);
+        setTimeout(centerBracket, 50);
 
     }
 );
@@ -522,17 +656,13 @@ setInterval(
 window.addEventListener(
     "load",
     async()=>{
-
         loadScores();
-
         calculate();
 
         await loadSheetScores();
 
         calculate();
-
         setTimeout(centerBracket,50);
-
     }
 );
 
