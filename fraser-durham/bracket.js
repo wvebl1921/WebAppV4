@@ -447,23 +447,29 @@ async function saveMatchToSheet(matchId){
                 "Content-Type":"application/json"
             },
 
-            body:JSON.stringify({
+            body: JSON.stringify({
+    matchId: matchId,
 
-                matchId: matchId,
+    player1:
+        document.getElementById(matchId+"p1")?.textContent || "",
 
-                score1:
-                    document.getElementById(matchId+"s1")?.value || "",
+    player2:
+        document.getElementById(matchId+"p2")?.textContent || "",
 
-                score2:
-                    document.getElementById(matchId+"s2")?.value || "",
+    score1:
+        document.getElementById(matchId+"s1")?.value || "",
 
-                breaks1:
-                    document.getElementById(matchId+"b1")?.value || "",
+    score2:
+        document.getElementById(matchId+"s2")?.value || "",
 
-                breaks2:
-                    document.getElementById(matchId+"b2")?.value || ""
+    breaks1:
+        document.getElementById(matchId+"b1")?.value || "",
 
-            })
+    breaks2:
+        document.getElementById(matchId+"b2")?.value || "",
+
+    locked:""
+})
 
         });
 
