@@ -239,7 +239,19 @@ const ids=[
 let completed=0;
 
 ids.forEach(id=>{
-if(getWinner(id)) completed++;
+
+    const box = document.getElementById(id);
+
+    const complete = !!getWinner(id);
+
+    if(box){
+        box.classList.toggle("complete", complete);
+    }
+
+    if(complete){
+        completed++;
+    }
+
 });
 
 document.getElementById("progressText")
