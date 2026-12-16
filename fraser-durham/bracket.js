@@ -503,9 +503,17 @@ async function saveMatchToSheet(matchId){
                 })
             }
         );
+}
+    catch(error){
+
+        console.error(
+            "Save Error",
+            error
+        );
 
     }
 
+}
 document.addEventListener(
 "change",
 calculate
