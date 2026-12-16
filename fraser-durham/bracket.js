@@ -430,57 +430,81 @@ updateProgress();
     }
 
 }
+function getPlayerName(matchId, playerNumber){
 
+    const match = document.getElementById(matchId);
+
+    if(!match) return "";
+
+    const spans = match.querySelectorAll("span");
+
+    if(playerNumber === 1 && spans[0]){
+        return spans[0].textContent.trim();
+    }
+
+    if(playerNumber === 2 && spans[1]){
+        return spans[1].textContent.trim();
+    }
+
+    return "";
+
+}
 async function saveMatchToSheet(matchId){
 
     console.log("Saving Match:", matchId);
 
+    console.log(
+        matchId,
+        document.getElementById(matchId+"p1"),
+        document.getElementById(matchId+"p2")
+    );
+	console.log(
+    "Player Names:",
+    matchId,
+    getPlayerName(matchId,1),
+    getPlayerName(matchId,2)
+);
+
     try{
 
         await fetch(
-	    "/.netlify/functions/saveScoreDurham",
-{
+            "/.netlify/functions/saveScoreDurham",
+            {
+                method:"POST",
 
-            method:"POST",
+                headers:{
+                    "Content-Type":"application/json"
+                },
 
-            headers:{
-                "Content-Type":"application/json"
-            },
+                body: JSON.stringify({
 
-            body: JSON.stringify({
-    matchId: matchId,
+                    matchId: matchId,
 
-    player1: "TEST PLAYER 1",
-	player2: "TEST PLAYER 2",
+                    player1:
+                        getPlayerName(matchId, 1),
 
-    score1:
-        document.getElementById(matchId+"s1")?.value || "",
+                    player2:
+                        getPlayerName(matchId, 2),
 
-    score2:
-        document.getElementById(matchId+"s2")?.value || "",
+                    score1:
+                        document.getElementById(matchId+"s1")?.value || "",
 
-    breaks1:
-        document.getElementById(matchId+"b1")?.value || "",
+                    score2:
+                        document.getElementById(matchId+"s2")?.value || "",
 
-    breaks2:
-        document.getElementById(matchId+"b2")?.value || "",
+                    breaks1:
+                        document.getElementById(matchId+"b1")?.value || "",
 
-    locked:""
-})
+                    breaks2:
+                        document.getElementById(matchId+"b2")?.value || "",
 
-        });
+                    locked:""
 
-    }
-    catch(error){
-
-        console.error(
-            "Save Error",
-            error
+                })
+            }
         );
 
     }
-
-}
 
 document.addEventListener(
 "change",
