@@ -226,9 +226,6 @@ function setPlayer(id,pos,name){
     el.textContent = name || "Winner";
 
 }
-
-}
-
 function updateProgress(){
 
 const ids=[
