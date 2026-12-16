@@ -450,11 +450,8 @@ async function saveMatchToSheet(matchId){
             body: JSON.stringify({
     matchId: matchId,
 
-    player1:
-        document.getElementById(matchId+"p1")?.textContent || "",
-
-    player2:
-        document.getElementById(matchId+"p2")?.textContent || "",
+    player1: "TEST PLAYER 1",
+	player2: "TEST PLAYER 2",
 
     score1:
         document.getElementById(matchId+"s1")?.value || "",
