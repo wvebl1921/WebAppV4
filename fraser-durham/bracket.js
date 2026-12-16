@@ -219,10 +219,12 @@ return null;
 
 function setPlayer(id,pos,name){
 
-const el=document.getElementById(id+pos);
+    const el = document.getElementById(id+pos);
 
-if(el && name){
-el.textContent=name;
+    if(!el) return;
+
+    el.textContent = name || "Winner";
+
 }
 
 }
