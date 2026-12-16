@@ -482,10 +482,10 @@ document.addEventListener(
 
     }
 );
-// setInterval(
-//     loadSheetScores,
-//     15000
-// );
+setInterval(
+    loadSheetScores,
+    15000
+);
 window.addEventListener(
     "load",
     async()=>{
