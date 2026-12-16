@@ -213,8 +213,6 @@ function setPlayer(id,pos,name){
 
 }
 
-}
-
 function calculate(){
    console.log(
     "m1",
