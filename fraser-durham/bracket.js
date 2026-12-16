@@ -354,8 +354,6 @@ updateProgress();
 }
 async function loadSheetScores(){
 
-    console.log("Loading From Sheet");
-
     try{
 
         const response =
@@ -364,9 +362,7 @@ async function loadSheetScores(){
         const data =
             await response.json();
 
-        console.log("Loading From Sheet", data);
-
-        data.forEach(match=>{
+		data.forEach(match=>{
 
             const s1 =
                 document.getElementById(
@@ -452,18 +448,6 @@ function getPlayerName(matchId, playerNumber){
 async function saveMatchToSheet(matchId){
 
     console.log("Saving Match:", matchId);
-
-    console.log(
-        matchId,
-        document.getElementById(matchId+"p1"),
-        document.getElementById(matchId+"p2")
-    );
-	console.log(
-    "Player Names:",
-    matchId,
-    getPlayerName(matchId,1),
-    getPlayerName(matchId,2)
-);
 
     try{
 
