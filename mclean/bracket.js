@@ -1,8 +1,12 @@
 const RACE_TO = 400;
 
-const STORAGE_KEY = "jack-mclean";
-const LOAD_URL = "/.netlify/functions/loadScoreMcLean";
-const SAVE_URL = "/.netlify/functions/saveScoreMcLean";
+const STORAGE_KEY = "jack-mclean-admin-test";
+
+const LOAD_URL =
+"/.netlify/functions/loadScoreMcLeanTest";
+
+const SAVE_URL =
+"/.netlify/functions/saveScoreMcLeanTest";
 
 /* How often (seconds) the page checks the Sheet for other players' results */
 const REFRESH_SECONDS = 60;
