@@ -453,7 +453,102 @@ function resetScroll(){
         wrapper.scrollLeft = 0;   /* start at Round 1 */
     }
 }
+/* =====================================
+   SAVE ADVANCING PLAYER NAMES
+===================================== */
 
+async function saveBardalAdvancement(matchId){
+
+    function nextMatch(id){
+
+        const round = id.charAt(0);
+        const number = Number(id.slice(1));
+
+        if(round === "m"){
+            return "r" + Math.ceil(number / 2);
+        }
+
+        if(round === "r"){
+            return "q" + Math.ceil(number / 2);
+        }
+
+        if(round === "q"){
+            return "s" + Math.ceil(number / 2);
+        }
+
+        if(round === "s"){
+            return "f1";
+        }
+
+        return null;
+    }
+
+    let nextId = nextMatch(matchId);
+
+    while(nextId){
+
+        const player1 =
+            document.getElementById(nextId+"p1")
+                ?.textContent.trim() || "Winner";
+
+        const player2 =
+            document.getElementById(nextId+"p2")
+                ?.textContent.trim() || "Winner";
+
+        try{
+
+            const response = await fetch(
+                SAVE_URL,
+                {
+                    method:"POST",
+
+                    headers:{
+                        "Content-Type":"application/json"
+                    },
+
+                    body:JSON.stringify({
+                        matchId:nextId,
+                        player1:player1,
+                        player2:player2
+                    })
+                }
+            );
+
+            if(!response.ok){
+                throw new Error(
+                    "HTTP " + response.status
+                );
+            }
+
+            const result = await response.json();
+
+            if(result.success !== true){
+                throw new Error(
+                    result.error || "Name save failed"
+                );
+            }
+
+            console.log(
+                "Advancement saved:",
+                nextId,
+                player1,
+                player2
+            );
+
+        }catch(error){
+
+            console.error(
+                "Advancement save failed:",
+                nextId,
+                error
+            );
+
+            break;
+        }
+
+        nextId = nextMatch(nextId);
+    }
+}
 /* ==========================
    EVENTS
 ========================== */
@@ -482,14 +577,21 @@ document.addEventListener("input", (e)=>{
 });
 
 /* When they leave the box: save right away */
-document.addEventListener("change", (e)=>{
+
+document.addEventListener("change", async (e)=>{
 
     if(!isScoreBox(e.target)) return;
 
+    const matchId = matchIdFromBox(e.target);
+
     calculate();
-    saveMatchToSheet(matchIdFromBox(e.target));
+
+    await saveMatchToSheet(matchId);
+
+    await saveBardalAdvancement(matchId);
 
     setTimeout(centerBracket, 25);
+
 });
 
 /* If they close the page or switch apps, save anything waiting */
