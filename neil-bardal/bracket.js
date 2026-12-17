@@ -1,48 +1,26 @@
-/* ============================================
-   NEIL BARDAL TOURNAMENT
-   COMPLETE BRACKET.JS
-
-   Scores and Breaks
-   Player Name Synchronization
-   BYE Advancement
-   Green Completed Match Borders
-   Google Sheets Synchronization
-   Local Backup
-============================================ */
-
 const RACE_TO = 400;
 
 const STORAGE_KEY = "neil-bardal";
+const LOAD_URL = "/.netlify/functions/loadScoreBardal";
+const SAVE_URL = "/.netlify/functions/saveScoreBardal";
 
-const LOAD_URL =
-    "/.netlify/functions/loadScoreBardal";
-
-const SAVE_URL =
-    "/.netlify/functions/saveScoreBardal";
-
+/* How often (seconds) the page checks the Sheet for other players' results */
 const REFRESH_SECONDS = 60;
 
-
-/* ============================================
-   MATCH IDENTIFIERS
-============================================ */
-
+/* Every match id, in order (31 matches) */
 const ALL_MATCHES = [
-    "m1","m2","m3","m4",
-    "m5","m6","m7","m8",
-    "m9","m10","m11","m12",
-    "m13","m14","m15","m16",
-    "r1","r2","r3","r4",
-    "r5","r6","r7","r8",
+    "m1","m2","m3","m4","m5","m6","m7","m8",
+    "m9","m10","m11","m12","m13","m14","m15","m16",
+    "r1","r2","r3","r4","r5","r6","r7","r8",
     "q1","q2","q3","q4",
     "s1","s2",
     "f1"
 ];
 
-
-/* ============================================
+/* ==========================
    EXTRA STYLES
-============================================ */
+   (save messages + Android scroll fix)
+========================== */
 
 document.head.insertAdjacentHTML("beforeend", `
 <style>
@@ -53,23 +31,19 @@ document.head.insertAdjacentHTML("beforeend", `
     min-height:14px;
     color:#666;
 }
-
 .save-status.saved{
     color:#28a745;
     font-weight:bold;
 }
-
 .save-status.error{
     color:#c00;
     font-weight:bold;
     text-decoration:underline;
     cursor:pointer;
 }
-
 .bracket-wrapper{
-    overflow-anchor:none;
+    overflow-anchor:none;   /* stops Chrome/Android jumping the scroll */
 }
-
 #loadWarning{
     display:none;
     text-align:center;
@@ -80,10 +54,9 @@ document.head.insertAdjacentHTML("beforeend", `
 </style>
 `);
 
-
-/* ============================================
+/* ==========================
    MATCH TEMPLATE
-============================================ */
+========================== */
 
 function createMatch(id,p1,p2,isRound1=false){
 
@@ -97,10 +70,7 @@ function createMatch(id,p1,p2,isRound1=false){
         <div class="player-wrap">
 
             <div class="player">
-
-                <span id="${id}p1">
-                    ${isRound1 ? p1.name : p1}
-                </span>
+                <span id="${id}p1">${isRound1 ? p1.name : p1}</span>
 
                 <input
                     class="score"
@@ -108,7 +78,6 @@ function createMatch(id,p1,p2,isRound1=false){
                     type="number"
                     inputmode="numeric"
                 >
-
             </div>
 
             ${isRound1 ? `
@@ -133,10 +102,7 @@ function createMatch(id,p1,p2,isRound1=false){
         <div class="player-wrap">
 
             <div class="player">
-
-                <span id="${id}p2">
-                    ${isRound1 ? p2.name : p2}
-                </span>
+                <span id="${id}p2">${isRound1 ? p2.name : p2}</span>
 
                 <input
                     class="score"
@@ -144,7 +110,6 @@ function createMatch(id,p1,p2,isRound1=false){
                     type="number"
                     inputmode="numeric"
                 >
-
             </div>
 
             ${isRound1 ? `
@@ -166,637 +131,226 @@ function createMatch(id,p1,p2,isRound1=false){
 
         </div>
 
-        <div
-            class="save-status"
-            id="${id}status"
-        ></div>
+        <div class="save-status" id="${id}status"></div>
 
     </div>
     `;
 }
 
-
-/* ============================================
+/* ==========================
    BUILD BRACKET
-============================================ */
+========================== */
 
 for(let i=0;i<16;i++){
-
     document.getElementById("round1")
-        .insertAdjacentHTML(
-            "beforeend",
-            createMatch(
-                `m${i+1}`,
-                PLAYERS[i*2],
-                PLAYERS[i*2+1],
-                true
-            )
-        );
+    .insertAdjacentHTML(
+        "beforeend",
+        createMatch(`m${i+1}`, PLAYERS[i*2], PLAYERS[i*2+1], true)
+    );
 }
 
 for(let i=0;i<8;i++){
-
     document.getElementById("round2")
-        .insertAdjacentHTML(
-            "beforeend",
-            createMatch(
-                `r${i+1}`,
-                "Winner",
-                "Winner"
-            )
-        );
+    .insertAdjacentHTML("beforeend", createMatch(`r${i+1}`, "Winner", "Winner"));
 }
 
 for(let i=0;i<4;i++){
-
     document.getElementById("quarters")
-        .insertAdjacentHTML(
-            "beforeend",
-            createMatch(
-                `q${i+1}`,
-                "Winner",
-                "Winner"
-            )
-        );
+    .insertAdjacentHTML("beforeend", createMatch(`q${i+1}`, "Winner", "Winner"));
 }
 
 for(let i=0;i<2;i++){
-
     document.getElementById("semis")
-        .insertAdjacentHTML(
-            "beforeend",
-            createMatch(
-                `s${i+1}`,
-                "Winner",
-                "Winner"
-            )
-        );
+    .insertAdjacentHTML("beforeend", createMatch(`s${i+1}`, "Winner", "Winner"));
 }
 
 document.getElementById("final").innerHTML =
-    createMatch(
-        "f1",
-        "Winner",
-        "Winner"
-    );
+    createMatch("f1", "Winner", "Winner");
 
+/* Warning line shown if the Sheet can't be reached */
 document.getElementById("progressContainer")
-    .insertAdjacentHTML(
-        "beforebegin",
-        `<div id="loadWarning">
-        Couldn't load the latest results.
-        Showing what this device last saw.
-        </div>`
-    );
+.insertAdjacentHTML(
+    "beforebegin",
+    `<div id="loadWarning">Couldn't load the latest results. Showing what this device last saw.</div>`
+);
 
-
-/* ============================================
+/* ==========================
    WINNER LOGIC
-============================================ */
+========================== */
 
 function getWinner(id){
 
-    const p1 =
-        document.getElementById(id+"p1")
-            ?.textContent.trim();
+    const p1 = document.getElementById(id+"p1")?.textContent.trim();
+    const p2 = document.getElementById(id+"p2")?.textContent.trim();
 
-    const p2 =
-        document.getElementById(id+"p2")
-            ?.textContent.trim();
+    if(p1 === "BYE") return p2;
+    if(p2 === "BYE") return p1;
 
-    if(!p1 || !p2) return null;
+    const s1 = parseInt(document.getElementById(id+"s1").value) || 0;
+    const s2 = parseInt(document.getElementById(id+"s2").value) || 0;
 
-    if(p1 === "Winner" || p2 === "Winner"){
-        return null;
-    }
-
-    if(p1 === "BYE" && p2 !== "BYE"){
-        return p2;
-    }
-
-    if(p2 === "BYE" && p1 !== "BYE"){
-        return p1;
-    }
-
-    const s1 =
-        parseInt(
-            document.getElementById(id+"s1").value
-        ) || 0;
-
-    const s2 =
-        parseInt(
-            document.getElementById(id+"s2").value
-        ) || 0;
-
-    if(s1 >= RACE_TO && s1 > s2){
-        return p1;
-    }
-
-    if(s2 >= RACE_TO && s2 > s1){
-        return p2;
-    }
+    if(s1 >= RACE_TO && s1 > s2) return p1;
+    if(s2 >= RACE_TO && s2 > s1) return p2;
 
     return null;
 }
 
-
+/* A real result - not an empty "Winner" placeholder */
 function realWinner(id){
-
-    const winner = getWinner(id);
-
-    return (
-        winner &&
-        winner !== "Winner" &&
-        winner !== "BYE"
-    ) ? winner : null;
+    const w = getWinner(id);
+    return (w && w !== "Winner") ? w : null;
 }
 
-
-/* ============================================
-   PLAYER ADVANCEMENT
-============================================ */
+/* ==========================
+   ADVANCEMENT
+========================== */
 
 function setPlayer(id,pos,name){
 
-    const el =
-        document.getElementById(id+pos);
-
+    const el = document.getElementById(id+pos);
     if(!el) return;
 
+    /* If a score is changed or cleared, the spot goes back to "Winner" */
     el.textContent = name || "Winner";
 }
-
 
 function calculate(){
 
     /* ROUND 2 */
-
     for(let i=1;i<=8;i++){
-
-        setPlayer(
-            `r${i}`,
-            "p1",
-            realWinner(`m${i*2-1}`)
-        );
-
-        setPlayer(
-            `r${i}`,
-            "p2",
-            realWinner(`m${i*2}`)
-        );
+        setPlayer(`r${i}`,"p1",realWinner(`m${i*2-1}`));
+        setPlayer(`r${i}`,"p2",realWinner(`m${i*2}`));
     }
 
-    /* QUARTER FINALS */
-
+    /* QUARTERS */
     for(let i=1;i<=4;i++){
-
-        setPlayer(
-            `q${i}`,
-            "p1",
-            realWinner(`r${i*2-1}`)
-        );
-
-        setPlayer(
-            `q${i}`,
-            "p2",
-            realWinner(`r${i*2}`)
-        );
+        setPlayer(`q${i}`,"p1",realWinner(`r${i*2-1}`));
+        setPlayer(`q${i}`,"p2",realWinner(`r${i*2}`));
     }
 
-    /* SEMIFINALS */
-
+    /* SEMIS */
     for(let i=1;i<=2;i++){
-
-        setPlayer(
-            `s${i}`,
-            "p1",
-            realWinner(`q${i*2-1}`)
-        );
-
-        setPlayer(
-            `s${i}`,
-            "p2",
-            realWinner(`q${i*2}`)
-        );
+        setPlayer(`s${i}`,"p1",realWinner(`q${i*2-1}`));
+        setPlayer(`s${i}`,"p2",realWinner(`q${i*2}`));
     }
 
     /* FINAL */
-
-    setPlayer(
-        "f1",
-        "p1",
-        realWinner("s1")
-    );
-
-    setPlayer(
-        "f1",
-        "p2",
-        realWinner("s2")
-    );
+    setPlayer("f1","p1",realWinner("s1"));
+    setPlayer("f1","p2",realWinner("s2"));
 
     /* CHAMPION */
-
-    document.getElementById("championName")
-        .textContent =
-            realWinner("f1") || "TBD";
+    document.getElementById("championName").textContent =
+        realWinner("f1") || "TBD";
 
     updateProgress();
-
     saveScores();
 }
 
-
-/* ============================================
-   PROGRESS AND GREEN BORDERS
-============================================ */
+/* ==========================
+   PROGRESS BAR
+========================== */
 
 function updateProgress(){
 
-    let completed = 0;
+    let done = 0;
 
     ALL_MATCHES.forEach(id=>{
-
-        const box =
-            document.getElementById(id);
-
-        const complete =
-            !!realWinner(id);
-
-        if(box){
-            box.classList.toggle(
-                "complete",
-                complete
-            );
-        }
-
-        if(complete){
-            completed++;
-        }
+        const box = document.getElementById(id);
+        const complete = !!realWinner(id);
+        if(box) box.classList.toggle("complete", complete);
+        if(complete) done++;
     });
 
-    document.getElementById("progressText")
-        .textContent =
-        `Tournament Progress: ${completed} / ${ALL_MATCHES.length} Matches Complete`;
+    document.getElementById("progressText").textContent =
+        `Tournament Progress: ${done} / ${ALL_MATCHES.length} Matches Complete`;
 
-    document.getElementById("progressFill")
-        .style.width =
-        Math.round(
-            completed / ALL_MATCHES.length * 100
-        ) + "%";
+    document.getElementById("progressFill").style.width =
+        Math.round(done / ALL_MATCHES.length * 100) + "%";
 }
 
-
-/* ============================================
-   LOCAL BACKUP
-============================================ */
+/* ==========================
+   SAVE ON THIS DEVICE (backup)
+========================== */
 
 function saveScores(){
 
     const scores = {};
 
-    document.querySelectorAll(
-        ".score, .breaks"
-    ).forEach(box=>{
-
+    document.querySelectorAll(".score, .breaks").forEach(box=>{
         scores[box.id] = box.value;
-
     });
 
     try{
-
-        localStorage.setItem(
-            STORAGE_KEY,
-            JSON.stringify(scores)
-        );
-
-    }catch(error){
-
-        console.warn(
-            "Local storage unavailable",
-            error
-        );
-
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(scores));
+    }catch(e){
+        /* some phones block storage inside embedded pages - the Sheet still saves */
     }
 }
-
 
 function loadScores(){
 
     let scores = {};
 
     try{
-
-        scores = JSON.parse(
-            localStorage.getItem(STORAGE_KEY) || "{}"
-        );
-
-    }catch(error){
-
+        scores = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    }catch(e){
         scores = {};
-
     }
 
-    document.querySelectorAll(
-        ".score, .breaks"
-    ).forEach(box=>{
-
+    document.querySelectorAll(".score, .breaks").forEach(box=>{
         if(scores[box.id] !== undefined){
             box.value = scores[box.id];
         }
-
     });
 
     calculate();
 }
 
-
-/* ============================================
-   SAVE STATUS
-============================================ */
+/* ==========================
+   SAVE MESSAGES UNDER EACH MATCH
+========================== */
 
 const pendingTimers = {};
-
 const unsaved = new Set();
 
 function setStatus(matchId,state,text){
 
-    const el =
-        document.getElementById(
-            matchId+"status"
-        );
-
+    const el = document.getElementById(matchId+"status");
     if(!el) return;
 
-    el.className =
-        "save-status " + state;
-
+    el.className = "save-status " + state;
     el.textContent = text;
-
-    el.onclick =
-        state === "error"
-        ? ()=>saveMatchToSheet(matchId)
-        : null;
+    el.onclick = (state === "error") ? ()=>saveMatchToSheet(matchId) : null;
 }
 
-
-/* ============================================
-   PLAYER NAME SYNCHRONIZATION
-============================================ */
-
-const sheetPlayerNames = new Map();
-
-const pendingNameUpdates = new Map();
-
-let nameSyncRunning = false;
-
-let sheetLoadRunning = false;
-
-
-/* Get the names currently displayed */
-
-function getMatchPlayerNames(matchId){
-
-    return {
-
-        player1:
-            document.getElementById(
-                matchId+"p1"
-            )?.textContent.trim() || "",
-
-        player2:
-            document.getElementById(
-                matchId+"p2"
-            )?.textContent.trim() || ""
-
-    };
-}
-
-
-/* Names from Google Sheets */
-
-function rememberSheetNames(data){
-
-    data.forEach(match=>{
-
-        const id =
-            String(match.matchId || "").trim();
-
-        if(!ALL_MATCHES.includes(id)){
-            return;
-        }
-
-        sheetPlayerNames.set(id,{
-
-            player1:
-                String(match.player1 ?? "").trim(),
-
-            player2:
-                String(match.player2 ?? "").trim()
-
-        });
-
-    });
-}
-
-
-/* Queue a name-only update */
-
-function queueNameUpdate(matchId){
-
-    if(!ALL_MATCHES.includes(matchId)){
-        return;
-    }
-
-    const names =
-        getMatchPlayerNames(matchId);
-
-    const existing =
-        sheetPlayerNames.get(matchId);
-
-    if(
-        existing &&
-        existing.player1 === names.player1 &&
-        existing.player2 === names.player2
-    ){
-        return;
-    }
-
-    pendingNameUpdates.set(
-        matchId,
-        names
-    );
-
-    processNameUpdates();
-}
-
-
-/* Send name-only updates sequentially */
-
-async function processNameUpdates(){
-
-    if(nameSyncRunning) return;
-
-    nameSyncRunning = true;
-
-    try{
-
-        while(pendingNameUpdates.size > 0){
-
-            const entry =
-                pendingNameUpdates.entries()
-                    .next().value;
-
-            if(!entry) break;
-
-            const [matchId,names] = entry;
-
-            pendingNameUpdates.delete(matchId);
-
-            /* Do not interfere with unsaved scores */
-
-            if(unsaved.has(matchId)){
-                continue;
-            }
-
-            try{
-
-                const response = await fetch(
-                    SAVE_URL,
-                    {
-                        method:"POST",
-
-                        headers:{
-                            "Content-Type":"application/json"
-                        },
-
-                        body:JSON.stringify({
-
-                            matchId:matchId,
-
-                            player1:names.player1,
-
-                            player2:names.player2
-
-                        })
-                    }
-                );
-
-                if(!response.ok){
-                    throw new Error(
-                        "HTTP " + response.status
-                    );
-                }
-
-                const result =
-                    await response.json();
-
-                if(result.success !== true){
-                    throw new Error(
-                        result.error ||
-                        "Player name update failed"
-                    );
-                }
-
-                sheetPlayerNames.set(
-                    matchId,
-                    names
-                );
-
-                console.log(
-                    "Bardal player names saved:",
-                    matchId
-                );
-
-            }catch(error){
-
-                console.error(
-                    "Bardal name synchronization error:",
-                    matchId,
-                    error
-                );
-
-                /* Retry on a later refresh */
-
-                sheetPlayerNames.delete(matchId);
-
-            }
-
-        }
-
-    }finally{
-
-        nameSyncRunning = false;
-
-    }
-}
-
-
-/* Compare all match names with the Sheet */
-
-function synchronizePlayerNames(){
-
-    ALL_MATCHES.forEach(id=>{
-
-        if(unsaved.has(id)){
-            return;
-        }
-
-        queueNameUpdate(id);
-
-    });
-}
-
-
-/* ============================================
-   LOAD FROM GOOGLE SHEETS
-============================================ */
+/* ==========================
+   LOAD FROM GOOGLE SHEET
+========================== */
 
 async function loadSheetScores(){
 
-    if(sheetLoadRunning){
-        return false;
-    }
-
-    sheetLoadRunning = true;
-
     try{
 
-        const response = await fetch(
-            LOAD_URL,
-            {
-                cache:"no-store"
-            }
-        );
+        const response = await fetch(LOAD_URL, { cache:"no-store" });
 
         if(!response.ok){
-            throw new Error(
-                "Server replied " + response.status
-            );
+            throw new Error("Server replied " + response.status);
         }
 
-        const data =
-            await response.json();
+        const data = await response.json();
 
         if(!Array.isArray(data)){
-            throw new Error(
-                "Unexpected data from Sheet"
-            );
+            throw new Error("Unexpected data from Sheet");
         }
 
-        const active =
-            document.activeElement;
+        const active = document.activeElement;
 
         data.forEach(match=>{
 
-            const id =
-                String(match.matchId || "").trim();
+            const id = String(match.matchId || "").trim();
 
-            if(
-                !ALL_MATCHES.includes(id) ||
-                unsaved.has(id)
-            ){
-                return;
-            }
+            /* Don't overwrite a match someone is typing in on this device */
+            if(!id || unsaved.has(id)) return;
 
             [
                 ["s1","score1"],
@@ -805,225 +359,219 @@ async function loadSheetScores(){
                 ["b2","breaks2"]
             ].forEach(([suffix,key])=>{
 
-                const box =
-                    document.getElementById(
-                        id+suffix
-                    );
+                const box = document.getElementById(id+suffix);
+                if(!box || box === active) return;
 
-                if(!box || box === active){
-                    return;
-                }
-
-                const value =
-                    match[key];
-
-                box.value =
-                    value === undefined ||
-                    value === null
-                    ? ""
-                    : String(value);
-
+                const value = match[key];
+                box.value = (value === undefined || value === null) ? "" : String(value);
             });
-
         });
 
-        /* Rebuild advancement and borders */
-
-        calculate();
-
-        /* Remember what Google Sheets contains */
-
-        rememberSheetNames(data);
-
-        /* Queue missing or changed names */
-
-        synchronizePlayerNames();
-
-        document.getElementById(
-            "loadWarning"
-        ).style.display = "none";
-
-        setTimeout(
-            centerBracket,
-            50
-        );
-
+        document.getElementById("loadWarning").style.display = "none";
         return true;
+    }
+    catch(error){
 
-    }catch(error){
-
-        console.error(
-            "Sheet Load Error",
-            error
-        );
-
-        document.getElementById(
-            "loadWarning"
-        ).style.display = "block";
-
+        console.error("Sheet Load Error", error);
+        document.getElementById("loadWarning").style.display = "block";
         return false;
-
-    }finally{
-
-        sheetLoadRunning = false;
-
     }
 }
 
-
-/* ============================================
-   SAVE SCORES AND BREAKS
-============================================ */
+/* ==========================
+   SAVE TO GOOGLE SHEET
+========================== */
 
 async function saveMatchToSheet(matchId){
 
-    clearTimeout(
-        pendingTimers[matchId]
-    );
-
-    unsaved.add(matchId);
-
-    setStatus(
-        matchId,
-        "",
-        "Saving…"
-    );
-
-    const names =
-        getMatchPlayerNames(matchId);
-
-    const payload = {
-
-        matchId:matchId,
-
-        player1:names.player1,
-
-        player2:names.player2,
-
-        score1:
-            document.getElementById(
-                matchId+"s1"
-            )?.value || "",
-
-        score2:
-            document.getElementById(
-                matchId+"s2"
-            )?.value || "",
-
-        breaks1:
-            document.getElementById(
-                matchId+"b1"
-            )?.value || "",
-
-        breaks2:
-            document.getElementById(
-                matchId+"b2"
-            )?.value || ""
-
-    };
+    clearTimeout(pendingTimers[matchId]);
+    setStatus(matchId,"","Saving…");
 
     try{
 
-        const response = await fetch(
-            SAVE_URL,
-            {
-                method:"POST",
+        const response = await fetch(SAVE_URL, {
+            method:"POST",
+            keepalive:true,   /* finishes even if the page is closed */
+            headers:{ "Content-Type":"application/json" },
+            body:JSON.stringify({
+    matchId: matchId,
 
-                keepalive:true,
+    player1:
+        document.getElementById(matchId+"p1")?.textContent || "",
 
-                headers:{
-                    "Content-Type":"application/json"
-                },
+    player2:
+        document.getElementById(matchId+"p2")?.textContent || "",
 
-                body:JSON.stringify(payload)
-            }
-        );
+    score1:
+        document.getElementById(matchId+"s1")?.value || "",
+
+    score2:
+        document.getElementById(matchId+"s2")?.value || "",
+
+    breaks1:
+        document.getElementById(matchId+"b1")?.value || "",
+
+    breaks2:
+        document.getElementById(matchId+"b2")?.value || "",
+
+    locked:""
+})
+        });
 
         if(!response.ok){
-            throw new Error(
-                "Server replied " + response.status
-            );
-        }
-
-        const result =
-            await response.json();
-
-        if(result.success !== true){
-            throw new Error(
-                result.error || "Save failed"
-            );
+            throw new Error("Server replied " + response.status);
         }
 
         unsaved.delete(matchId);
-
-        sheetPlayerNames.set(
-            matchId,
-            names
-        );
-
-        setStatus(
-            matchId,
-            "saved",
-            "✓ Saved"
-        );
+        setStatus(matchId,"saved","✓ Saved");
 
         setTimeout(()=>{
+            const el = document.getElementById(matchId+"status");
+            if(el && el.classList.contains("saved")) setStatus(matchId,"","");
+        }, 4000);
+    }
+    catch(error){
 
-            const el =
-                document.getElementById(
-                    matchId+"status"
-                );
-
-            if(
-                el &&
-                el.classList.contains("saved")
-            ){
-                setStatus(
-                    matchId,
-                    "",
-                    ""
-                );
-            }
-
-        },4000);
-
-    }catch(error){
-
-        console.error(
-            "Save Error",
-            matchId,
-            error
-        );
-
-        setStatus(
-            matchId,
-            "error",
-            "Not saved – tap here to try again"
-        );
-
+        console.error("Save Error", matchId, error);
+        setStatus(matchId,"error","Not saved – tap here to try again");
     }
 }
 
+/* ==========================
+   SCROLLING (Android fix)
+========================== */
 
-/* ============================================
-   SCROLLING
-============================================ */
+const wrapper = document.querySelector(".bracket-wrapper");
 
-const wrapper =
-    document.querySelector(
-        ".bracket-wrapper"
-    );
+/* Once the person swipes, leave their scroll position alone */
+["touchstart","pointerdown","wheel"].forEach(evt=>{
+    wrapper.addEventListener(evt, ()=>{ wrapper.dataset.touched = "1"; }, { passive:true });
+});
 
-if(wrapper){
+function resetScroll(){
+    if(wrapper && !wrapper.dataset.touched){
+        wrapper.scrollLeft = 0;   /* start at Round 1 */
+    }
+}
 
-    [
-        "touchstart",
-        "pointerdown",
-        "wheel"
-    ].forEach(evt=>{
+/* ==========================
+   EVENTS
+========================== */
 
-        wrapper.addEventListener(
-            evt,
-            ()=>{
-                wrapper.dataset.touched = "1";
-    
+function isScoreBox(el){
+    return el && el.matches && el.matches(".score, .breaks");
+}
+
+function matchIdFromBox(box){
+    return box.id.replace(/[sb][12]$/,"");
+}
+
+/* While typing: save automatically 1.5 seconds after they stop */
+document.addEventListener("input", (e)=>{
+
+    if(!isScoreBox(e.target)) return;
+
+    const matchId = matchIdFromBox(e.target);
+
+    unsaved.add(matchId);
+    calculate();
+    setStatus(matchId,"","Not saved yet…");
+
+    clearTimeout(pendingTimers[matchId]);
+    pendingTimers[matchId] = setTimeout(()=>saveMatchToSheet(matchId), 1500);
+});
+
+/* When they leave the box: save right away */
+document.addEventListener("change", (e)=>{
+
+    if(!isScoreBox(e.target)) return;
+
+    calculate();
+    saveMatchToSheet(matchIdFromBox(e.target));
+
+    setTimeout(centerBracket, 25);
+});
+
+/* If they close the page or switch apps, save anything waiting */
+document.addEventListener("visibilitychange", ()=>{
+    if(document.visibilityState === "hidden"){
+        unsaved.forEach(matchId=>saveMatchToSheet(matchId));
+    }
+});
+
+window.addEventListener("load", async ()=>{
+
+    loadScores();
+    centerBracket();
+    resetScroll();
+
+    await loadSheetScores();
+    calculate();
+
+    setTimeout(()=>{
+        centerBracket();
+        resetScroll();
+    }, 300);
+});
+
+/* Check the Sheet regularly so everyone sees new results */
+setInterval(async ()=>{
+
+    if(document.visibilityState !== "visible") return;
+
+    const ok = await loadSheetScores();
+
+    if(ok){
+        calculate();
+        centerBracket();
+    }
+
+}, REFRESH_SECONDS * 1000);
+
+window.addEventListener("resize", ()=>{
+    setTimeout(centerBracket, 100);
+});
+
+/* ==========================
+   LINE UP THE MATCHES
+========================== */
+
+function centerMatch(topId,bottomId,targetId){
+
+    const top = document.getElementById(topId);
+    const bottom = document.getElementById(bottomId);
+    const target = document.getElementById(targetId);
+
+    if(!top || !bottom || !target) return;
+
+    const topCenter = top.offsetTop + (top.offsetHeight / 2);
+    const bottomCenter = bottom.offsetTop + (bottom.offsetHeight / 2);
+
+    target.style.position = "absolute";
+    target.style.top =
+        ((topCenter + bottomCenter) / 2) - (target.offsetHeight / 2) + "px";
+}
+
+function centerBracket(){
+
+    for(let i=1;i<=8;i++) centerMatch(`m${i*2-1}`,`m${i*2}`,`r${i}`);
+    for(let i=1;i<=4;i++) centerMatch(`r${i*2-1}`,`r${i*2}`,`q${i}`);
+    for(let i=1;i<=2;i++) centerMatch(`q${i*2-1}`,`q${i*2}`,`s${i}`);
+
+    centerMatch("s1","s2","f1");
+
+    positionChampion();
+}
+
+function positionChampion(){
+
+    const finalMatch = document.getElementById("f1");
+    const champion = document.querySelector(".champion-section");
+
+    if(!finalMatch || !champion) return;
+
+    champion.style.position = "absolute";
+    champion.style.top = (finalMatch.offsetTop + 220) + "px";
+}
+
+setTimeout(centerBracket, 50);   
