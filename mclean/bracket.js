@@ -455,71 +455,238 @@ function resetScroll(){
         wrapper.scrollLeft = 0;   /* start at Round 1 */
     }
 }
+/* =====================================
+   MCLEAN PLAYER NAME SYNCHRONIZATION
+===================================== */
 
+const MCLEAN_ADVANCEMENT_MATCHES = [
+    "q1","q2","q3","q4",
+    "s1","s2",
+    "f1"
+];
+
+const playerNameTimers = {};
+
+/* Read the current player names from a match */
+
+function getMcLeanPlayerNames(matchId){
+
+    return {
+        player1:
+            document.getElementById(matchId+"p1")
+                ?.textContent.trim() || "",
+
+        player2:
+            document.getElementById(matchId+"p2")
+                ?.textContent.trim() || ""
+    };
+
+}
+
+/* Remember names before advancement recalculates */
+
+function snapshotMcLeanNames(){
+
+    const names = {};
+
+    MCLEAN_ADVANCEMENT_MATCHES.forEach(id=>{
+        names[id] = getMcLeanPlayerNames(id);
+    });
+
+    return names;
+}
+
+/* Save only player names, not scores or breaks */
+
+async function saveMcLeanPlayerNames(matchId){
+
+    const names = getMcLeanPlayerNames(matchId);
+
+    try{
+
+        const response = await fetch(
+            SAVE_URL,
+            {
+                method:"POST",
+
+                headers:{
+                    "Content-Type":"application/json"
+                },
+
+                body:JSON.stringify({
+                    matchId:matchId,
+                    player1:names.player1,
+                    player2:names.player2
+                })
+            }
+        );
+
+        if(!response.ok){
+            throw new Error(
+                "HTTP " + response.status
+            );
+        }
+
+        const result = await response.json();
+
+        if(result.success !== true){
+            throw new Error(
+                result.error || "Player name save failed"
+            );
+        }
+
+        console.log(
+            "Player names saved:",
+            matchId,
+            names.player1,
+            names.player2
+        );
+
+    }
+    catch(error){
+
+        console.error(
+            "McLean player name save error:",
+            matchId,
+            error
+        );
+
+    }
+
+}
+
+/* Detect name changes and schedule their save */
+
+function queueMcLeanNameChanges(previousNames){
+
+    MCLEAN_ADVANCEMENT_MATCHES.forEach(id=>{
+
+        const before = previousNames[id];
+        const after = getMcLeanPlayerNames(id);
+
+        if(
+            before.player1 !== after.player1 ||
+            before.player2 !== after.player2
+        ){
+
+            clearTimeout(playerNameTimers[id]);
+
+            playerNameTimers[id] = setTimeout(()=>{
+                saveMcLeanPlayerNames(id);
+            },2200);
+
+        }
+
+    });
+
+}
 /* ==========================
    EVENTS
 ========================== */
 
 function isScoreBox(el){
-    return el && el.matches && el.matches(".score, .breaks");
+    return el &&
+           el.matches &&
+           el.matches(".score, .breaks");
 }
 
 function matchIdFromBox(box){
     return box.id.replace(/[sb][12]$/,"");
 }
 
-/* While typing: save automatically 1.5 seconds after they stop */
-document.addEventListener("input", (e)=>{
+/* Save scores after typing stops */
+
+document.addEventListener("input",(e)=>{
 
     if(!isScoreBox(e.target)) return;
 
     const matchId = matchIdFromBox(e.target);
 
+    /* Remember player names before recalculation */
+
+    const previousNames = snapshotMcLeanNames();
+
     unsaved.add(matchId);
+
+    /* Update bracket and advancement */
+
     calculate();
+
+    /* Queue only changed advancing names */
+
+    queueMcLeanNameChanges(previousNames);
+
     setStatus(matchId,"","Not saved yet…");
 
     clearTimeout(pendingTimers[matchId]);
-    pendingTimers[matchId] = setTimeout(()=>saveMatchToSheet(matchId), 1500);
+
+    pendingTimers[matchId] = setTimeout(()=>{
+        saveMatchToSheet(matchId);
+    },1500);
+
 });
 
-/* When they leave the box: save right away */
-document.addEventListener("change", (e)=>{
+/* Save immediately when leaving a field */
+
+document.addEventListener("change",(e)=>{
 
     if(!isScoreBox(e.target)) return;
 
+    const matchId = matchIdFromBox(e.target);
+
+    const previousNames = snapshotMcLeanNames();
+
     calculate();
-    saveMatchToSheet(matchIdFromBox(e.target));
 
-    setTimeout(centerBracket, 25);
+    queueMcLeanNameChanges(previousNames);
+
+    saveMatchToSheet(matchId);
+
+    setTimeout(centerBracket,25);
+
 });
 
-/* If they close the page or switch apps, save anything waiting */
-document.addEventListener("visibilitychange", ()=>{
+/* Save pending changes when leaving the page */
+
+document.addEventListener("visibilitychange",()=>{
+
     if(document.visibilityState === "hidden"){
-        unsaved.forEach(matchId=>saveMatchToSheet(matchId));
+
+        unsaved.forEach(matchId=>{
+            saveMatchToSheet(matchId);
+        });
+
     }
+
 });
 
-window.addEventListener("load", async ()=>{
+/* Load existing scores */
+
+window.addEventListener("load",async()=>{
 
     loadScores();
+
     centerBracket();
     resetScroll();
 
     await loadSheetScores();
+
     calculate();
 
     setTimeout(()=>{
         centerBracket();
         resetScroll();
-    }, 300);
+    },300);
+
 });
 
-/* Check the Sheet regularly so everyone sees new results */
-setInterval(async ()=>{
+/* Refresh scores from Google Sheets */
 
-    if(document.visibilityState !== "visible") return;
+setInterval(async()=>{
+
+    if(document.visibilityState !== "visible"){
+        return;
+    }
 
     const ok = await loadSheetScores();
 
@@ -528,10 +695,14 @@ setInterval(async ()=>{
         centerBracket();
     }
 
-}, REFRESH_SECONDS * 1000);
+},REFRESH_SECONDS * 1000);
 
-window.addEventListener("resize", ()=>{
-    setTimeout(centerBracket, 100);
+/* Maintain bracket alignment */
+
+window.addEventListener("resize",()=>{
+
+    setTimeout(centerBracket,100);
+
 });
 
 /* ==========================
