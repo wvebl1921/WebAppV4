@@ -1,47 +1,64 @@
 // ============================================
-// MCLEAN ADMIN PASSWORD VERIFICATION
+// MCLEAN TEST - ADMIN AUTHORIZATION
+// Password verification + 10-minute token
 // TEST ENVIRONMENT ONLY
 // ============================================
-// McLean TEST - Add server-side admin password verification
 
 const crypto = require("node:crypto");
 
+const TOKEN_LIFETIME = 10 * 60;
+
+const headers = {
+  "Content-Type": "application/json",
+  "Cache-Control": "no-store"
+};
+
+function reply(statusCode, data) {
+  return {
+    statusCode,
+    headers,
+    body: JSON.stringify(data)
+  };
+}
+
+function signToken(payload, secret) {
+  const encoded = Buffer.from(
+    JSON.stringify(payload)
+  ).toString("base64url");
+
+  const signature = crypto
+    .createHmac("sha256", secret)
+    .update(encoded)
+    .digest("base64url");
+
+  return encoded + "." + signature;
+}
+
 exports.handler = async (event) => {
 
-  const headers = {
-    "Content-Type": "application/json",
-    "Cache-Control": "no-store"
-  };
-
   if (event.httpMethod !== "POST") {
-    return {
-      statusCode: 405,
-      headers,
-      body: JSON.stringify({
-        success: false,
-        error: "POST required"
-      })
-    };
+    return reply(405, {
+      success: false,
+      error: "POST required"
+    });
   }
 
   try {
 
-    const ADMIN_PASSWORD =
+    const adminPassword =
       process.env.MCLEAN_TEST_ADMIN_PASSWORD;
 
-    if (!ADMIN_PASSWORD) {
-      return {
-        statusCode: 503,
-        headers,
-        body: JSON.stringify({
-          success: false,
-          error: "Admin verification not configured"
-        })
-      };
+    const tokenSecret =
+      process.env.MCLEAN_TEST_TOKEN_SECRET;
+
+    if (!adminPassword || !tokenSecret) {
+      return reply(503, {
+        success: false,
+        error: "Admin security not configured"
+      });
     }
 
     const data = JSON.parse(event.body || "{}");
-
     const password = data.password;
 
     if (
@@ -49,22 +66,20 @@ exports.handler = async (event) => {
       password.length === 0 ||
       password.length > 256
     ) {
-      return {
-        statusCode: 400,
-        headers,
-        body: JSON.stringify({
-          success: false,
-          error: "Invalid password request"
-        })
-      };
+      return reply(400, {
+        success: false,
+        error: "Invalid password request"
+      });
     }
 
-    const supplied = crypto.createHash("sha256")
+    const supplied = crypto
+      .createHash("sha256")
       .update(password)
       .digest();
 
-    const expected = crypto.createHash("sha256")
-      .update(ADMIN_PASSWORD)
+    const expected = crypto
+      .createHash("sha256")
+      .update(adminPassword)
       .digest();
 
     const valid = crypto.timingSafeEqual(
@@ -72,26 +87,41 @@ exports.handler = async (event) => {
       expected
     );
 
-    return {
-      statusCode: valid ? 200 : 401,
-      headers,
-      body: JSON.stringify({
-        success: valid,
-        authorized: valid
-      })
+    if (!valid) {
+      return reply(401, {
+        success: false,
+        authorized: false
+      });
+    }
+
+    const now = Math.floor(Date.now() / 1000);
+
+    const payload = {
+      purpose: "mclean-test-admin",
+      iat: now,
+      exp: now + TOKEN_LIFETIME,
+      nonce: crypto.randomBytes(16)
+        .toString("hex")
     };
+
+    const token = signToken(
+      payload,
+      tokenSecret
+    );
+
+    return reply(200, {
+      success: true,
+      authorized: true,
+      token,
+      expiresIn: TOKEN_LIFETIME
+    });
 
   } catch (error) {
 
-    return {
-      statusCode: 400,
-      headers,
-      body: JSON.stringify({
-        success: false,
-        error: "Invalid request"
-      })
-    };
+    return reply(400, {
+      success: false,
+      error: "Invalid request"
+    });
 
   }
-
 };
