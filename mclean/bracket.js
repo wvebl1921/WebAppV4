@@ -1,3 +1,5 @@
+// McLean TEST - Complete Match locking verified on desktop and iPhone
+
 const RACE_TO = 400;
 
 const STORAGE_KEY = "jack-mclean-admin-test";
