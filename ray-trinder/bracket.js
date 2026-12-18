@@ -742,7 +742,7 @@ function positionChampion(){
 
 }
 /* =====================================
-   MOBILE START POSITION - ROUND 1
+   MOBILE START POSITION - ROUND 1                  // Mobile start position corrected Dec 18, 2026
 ===================================== */
 
 function startTrinderAtRound1(){
