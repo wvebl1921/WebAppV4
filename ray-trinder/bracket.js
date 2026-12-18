@@ -741,3 +741,24 @@ function positionChampion(){
         (finalMatch.offsetTop + 220) + "px";
 
 }
+/* =====================================
+   MOBILE START POSITION - ROUND 1
+===================================== */
+
+function startTrinderAtRound1(){
+
+    const wrapper =
+        document.querySelector(".bracket-wrapper");
+
+    if(!wrapper) return;
+
+    wrapper.scrollLeft = 0;
+}
+
+window.addEventListener("load", ()=>{
+
+    requestAnimationFrame(startTrinderAtRound1);
+
+    setTimeout(startTrinderAtRound1, 300);
+
+});
