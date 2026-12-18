@@ -58,7 +58,7 @@ h1{
     -webkit-overflow-scrolling:touch;
     width:100%;
     display:flex;
-    justify-content:center;
+    justify-content:safe center;        // Trinder - Fix mobile Round 1 starting position
 }
 .bracket{
     display:flex;
