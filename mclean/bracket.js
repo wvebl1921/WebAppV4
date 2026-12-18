@@ -54,6 +54,30 @@ document.head.insertAdjacentHTML("beforeend", `
     font-weight:bold;
     margin-bottom:10px;
 }
+.complete-match-button{
+    display:block;
+    width:calc(100% - 12px);
+    margin:8px auto;
+    padding:7px 5px;
+    border:0;
+    border-radius:5px;
+    background:#176b35;
+    color:white;
+    font-size:12px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+.complete-match-button:disabled{
+    background:#666;
+    color:white;
+    cursor:default;
+}
+
+.complete-match-button:focus-visible{
+    outline:3px solid #ffcc00;
+    outline-offset:2px;
+}
 </style>
 `);
 
@@ -351,25 +375,45 @@ async function loadSheetScores(){
 
         data.forEach(match=>{
 
-            const id = String(match.matchId || "").trim();
+    const id = String(match.matchId || "").trim();
 
-            /* Don't overwrite a match someone is typing in on this device */
-            if(!id || unsaved.has(id)) return;
+/* Ignore invalid match IDs */
+if(!id) return;
 
-            [
-                ["s1","score1"],
-                ["s2","score2"],
-                ["b1","breaks1"],
-                ["b2","breaks2"]
-            ].forEach(([suffix,key])=>{
+/* Always check server lock status */
+const locked =
+    match.locked === true ||
+    String(match.locked).toUpperCase() === "TRUE";
 
-                const box = document.getElementById(id+suffix);
-                if(!box || box === active) return;
+if(!finalizingMatches.has(id)){
+    applyMatchLockedState(id, locked);
+}
 
-                const value = match[key];
-                box.value = (value === undefined || value === null) ? "" : String(value);
-            });
-        });
+/* Don't overwrite a match being edited */
+if(unsaved.has(id)) return;
+
+    /* Load scores and breaks */
+    [
+        ["s1","score1"],
+        ["s2","score2"],
+        ["b1","breaks1"],
+        ["b2","breaks2"]
+    ].forEach(([suffix,key])=>{
+
+        const box = document.getElementById(id+suffix);
+
+        if(!box || (box === active && !locked)) return;
+
+        const value = match[key];
+
+        box.value =
+            (value === undefined || value === null)
+                ? ""
+                : String(value);
+
+    });
+
+});
 
         document.getElementById("loadWarning").style.display = "none";
         return true;
@@ -382,67 +426,441 @@ async function loadSheetScores(){
     }
 }
 
-/* ==========================
-   SAVE TO GOOGLE SHEET
-========================== */
+/* =====================================
+   TEST MATCH SAVE QUEUE
+===================================== */
+
+const matchRequestQueues = new Map();
+
+const lockedMatches = new Set();
+
+const finalizingMatches = new Set();
+
+
+function getMatchPayload(matchId){
+
+    return {
+
+        matchId: matchId,
+
+        player1:
+            document.getElementById(matchId+"p1")
+                ?.textContent.trim() || "",
+
+        player2:
+            document.getElementById(matchId+"p2")
+                ?.textContent.trim() || "",
+
+        score1:
+            document.getElementById(matchId+"s1")
+                ?.value || "",
+
+        score2:
+            document.getElementById(matchId+"s2")
+                ?.value || "",
+
+        breaks1:
+            document.getElementById(matchId+"b1")
+                ?.value || "",
+
+        breaks2:
+            document.getElementById(matchId+"b2")
+                ?.value || ""
+
+    };
+
+}
+
+
+/* Process requests for each match in order */
+
+function queueMatchRequest(matchId, action="save"){
+
+    const previous =
+        matchRequestQueues.get(matchId) ||
+        Promise.resolve();
+
+    const request = previous
+        .catch(()=>{})
+        .then(async()=>{
+
+            if(
+                action === "save" &&
+                lockedMatches.has(matchId)
+            ){
+                return {
+                    success:true,
+                    locked:true,
+                    skipped:true
+                };
+            }
+
+            const payload = getMatchPayload(matchId);
+
+            payload.action = action;
+
+            const response = await fetch(
+                SAVE_URL,
+                {
+                    method:"POST",
+
+                    headers:{
+                        "Content-Type":"application/json"
+                    },
+
+                    body:JSON.stringify(payload)
+                }
+            );
+
+            if(!response.ok){
+                throw new Error(
+                    "Server replied " + response.status
+                );
+            }
+
+            const result = await response.json();
+
+            if(result.success !== true){
+                throw new Error(
+                    result.error || "Save failed"
+                );
+            }
+
+            return result;
+
+        });
+
+    matchRequestQueues.set(matchId,request);
+
+    request.then(
+        ()=>{
+            if(matchRequestQueues.get(matchId) === request){
+                matchRequestQueues.delete(matchId);
+            }
+        },
+        ()=>{
+            if(matchRequestQueues.get(matchId) === request){
+                matchRequestQueues.delete(matchId);
+            }
+        }
+    );
+
+    return request;
+
+}
+
+
+/* Normal automatic saving */
 
 async function saveMatchToSheet(matchId){
 
-    console.log("Saving Match:", matchId);
-
     clearTimeout(pendingTimers[matchId]);
+
+    if(lockedMatches.has(matchId)){
+        return;
+    }
+
     setStatus(matchId,"","Saving…");
 
     try{
 
-        const response = await fetch(SAVE_URL, {
-            method:"POST",
-            keepalive:true,   /* finishes even if the page is closed */
-            headers:{ "Content-Type":"application/json" },
-            body:JSON.stringify({
-    matchId: matchId,
-
-    player1:
-        document.getElementById(matchId+"p1")?.textContent || "",
-
-    player2:
-        document.getElementById(matchId+"p2")?.textContent || "",
-
-    score1:
-        document.getElementById(matchId+"s1")?.value || "",
-
-    score2:
-        document.getElementById(matchId+"s2")?.value || "",
-
-    breaks1:
-        document.getElementById(matchId+"b1")?.value || "",
-
-    breaks2:
-        document.getElementById(matchId+"b2")?.value || "",
-
-    locked:""
-})
-        });
-
-        if(!response.ok){
-            throw new Error("Server replied " + response.status);
-        }
+        const result =
+            await queueMatchRequest(matchId,"save");
 
         unsaved.delete(matchId);
-        setStatus(matchId,"saved","✓ Saved");
+
+        if(result.locked === true){
+            applyMatchLockedState(matchId,true);
+        }
+
+        setStatus(
+            matchId,
+            "saved",
+            "✓ Saved"
+        );
 
         setTimeout(()=>{
-            const el = document.getElementById(matchId+"status");
-            if(el && el.classList.contains("saved")) setStatus(matchId,"","");
-        }, 4000);
+
+            const el =
+                document.getElementById(matchId+"status");
+
+            if(
+                el &&
+                el.classList.contains("saved")
+            ){
+                setStatus(matchId,"","");
+            }
+
+        },4000);
+
+        return result;
+
     }
     catch(error){
 
-        console.error("Save Error", matchId, error);
-        setStatus(matchId,"error","Not saved – tap here to try again");
+        console.error(
+            "Save Error",
+            matchId,
+            error
+        );
+
+        setStatus(
+            matchId,
+            "error",
+            "Not saved – tap here to try again"
+        );
+
+        return null;
+
     }
+
+}
+/* =====================================
+   COMPLETE MATCH - TEST VERSION
+===================================== */
+
+function applyMatchLockedState(matchId,locked){
+
+    if(finalizingMatches.has(matchId)){
+        return;
+    }
+
+    if(locked){
+        lockedMatches.add(matchId);
+    }else{
+        lockedMatches.delete(matchId);
+    }
+
+    ["s1","s2","b1","b2"].forEach(field=>{
+
+        const box =
+            document.getElementById(
+                matchId + field
+            );
+
+        if(box){
+            box.disabled = locked;
+        }
+
+    });
+
+    const button =
+        document.getElementById(
+            matchId+"completeButton"
+        );
+
+    if(button){
+
+        button.disabled = locked;
+
+        button.textContent = locked
+            ? "🔒 Match Locked"
+            : "✅ Complete Match";
+
+    }
+
 }
 
+
+/* Validate final result before submission */
+
+function validateCompletedMatch(matchId){
+
+    const payload = getMatchPayload(matchId);
+
+    const p1 = payload.player1;
+    const p2 = payload.player2;
+
+    if(
+        !p1 ||
+        !p2 ||
+        p1 === "BYE" ||
+        p2 === "BYE" ||
+        p1 === "Winner" ||
+        p2 === "Winner"
+    ){
+        throw new Error(
+            "Both players must be assigned"
+        );
+    }
+
+    if(
+        payload.score1 === "" ||
+        payload.score2 === ""
+    ){
+        throw new Error(
+            "Both final scores are required"
+        );
+    }
+
+    const s1 = Number(payload.score1);
+    const s2 = Number(payload.score2);
+
+    if(
+        !Number.isInteger(s1) ||
+        !Number.isInteger(s2) ||
+        s1 < 0 ||
+        s2 < 0
+    ){
+        throw new Error("Invalid score");
+    }
+
+    if(
+        !(
+            (s1 >= RACE_TO && s1 > s2) ||
+            (s2 >= RACE_TO && s2 > s1)
+        )
+    ){
+        throw new Error(
+            "A player must reach the winning score"
+        );
+    }
+
+    return true;
+
+}
+
+
+/* Finalize and lock a completed match */
+
+async function completeMatch(matchId){
+
+    if(
+        lockedMatches.has(matchId) ||
+        finalizingMatches.has(matchId)
+    ){
+        return;
+    }
+
+    try{
+
+        validateCompletedMatch(matchId);
+
+    }catch(error){
+
+        alert(error.message);
+        return;
+
+    }
+
+    if(!confirm(
+        "Complete this match and lock the scores and breaks?"
+    )){
+        return;
+    }
+
+    clearTimeout(pendingTimers[matchId]);
+
+    finalizingMatches.add(matchId);
+
+    const button =
+        document.getElementById(
+            matchId+"completeButton"
+        );
+
+    if(button){
+        button.disabled = true;
+        button.textContent = "Saving & Locking…";
+    }
+
+    ["s1","s2","b1","b2"].forEach(field=>{
+
+        const box =
+            document.getElementById(matchId+field);
+
+        if(box){
+            box.disabled = true;
+        }
+
+    });
+
+    setStatus(matchId,"","Finalizing match…");
+
+    try{
+
+        const result =
+            await queueMatchRequest(
+                matchId,
+                "finalize"
+            );
+
+        if(result.locked !== true){
+            throw new Error(
+                "Server did not confirm match lock"
+            );
+        }
+
+        unsaved.delete(matchId);
+
+        lockedMatches.add(matchId);
+
+        setStatus(
+            matchId,
+            "saved",
+            "✓ Match completed and locked"
+        );
+
+    }catch(error){
+
+        console.error(
+            "Finalize Error",
+            matchId,
+            error
+        );
+
+        setStatus(
+            matchId,
+            "error",
+            "Match not finalized"
+        );
+
+        alert(error.message);
+
+    }finally{
+
+        finalizingMatches.delete(matchId);
+
+        applyMatchLockedState(
+            matchId,
+            lockedMatches.has(matchId)
+        );
+
+    }
+
+}
+
+
+/* Create Complete Match buttons */
+
+ALL_MATCHES.forEach(matchId=>{
+
+    const match =
+        document.getElementById(matchId);
+
+    if(!match) return;
+
+    const button =
+        document.createElement("button");
+
+    button.type = "button";
+
+    button.id =
+        matchId+"completeButton";
+
+    button.className =
+        "complete-match-button";
+
+    button.textContent =
+        "✅ Complete Match";
+
+    button.addEventListener(
+        "click",
+        ()=>completeMatch(matchId)
+    );
+
+    match.appendChild(button);
+
+});
 /* ==========================
    SCROLLING (Android fix)
 ========================== */
