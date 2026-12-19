@@ -1,3 +1,4 @@
+// Trigger Netlify staging deployment
 // ============================================
 // JACK MCLEAN LIVE - ADMIN LOCK
 // Production configuration
