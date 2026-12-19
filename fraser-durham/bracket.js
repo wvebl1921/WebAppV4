@@ -1,3 +1,4 @@
+// Add Durham TEST match lock state tracking
 // Verify Durham TEST score saves
 // Save only edited Durham TEST match
 // Prevent Durham TEST recalculation from saving all matches
@@ -88,6 +89,25 @@ const PLAYERS = [
 ];
 const API_URL =
 "https://script.google.com/macros/s/AKfycbyKWnRdJo7bq7rhmoix7WRWTXnGIiVLxaXX2LICeovUlAUpTfo8ovnjVgV2qII7NPt1/exec";
+
+// ============================================
+// DURHAM TEST - MATCH LOCK TRACKING
+// ============================================
+
+const lockedMatches = new Set();
+
+const finalizingMatches = new Set();
+
+let adminEditingMatch = null;
+
+let adminToken = null;
+
+let adminExpiresAt = 0;
+
+let adminSaving = false;
+
+let adminOriginalValues = null;
+
 function createMatch(id,p1,p2,isRound1=false){
 
 return `
