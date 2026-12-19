@@ -1,3 +1,5 @@
+// Trigger Netlify staging deployment
+
 const RACE_TO = 400;
 
 const STORAGE_KEY = "jack-mclean";
