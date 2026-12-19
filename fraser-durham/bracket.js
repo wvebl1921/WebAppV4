@@ -1,3 +1,4 @@
+// Add Durham TEST secure match finalization
 // Add Durham TEST Complete Match buttons
 // Load Durham TEST match lock status
 // Add Durham TEST match lock state tracking
@@ -583,6 +584,115 @@ async function saveMatchToSheet(matchId) {
     }
 
 }
+// ============================================
+// DURHAM TEST - COMPLETE MATCH
+// ============================================
+
+async function finalizeMatch(matchId) {
+
+    if (
+        lockedMatches.has(matchId) ||
+        finalizingMatches.has(matchId) ||
+        adminEditingMatch
+    ) {
+        return;
+    }
+
+    const button = document.getElementById(
+        matchId + "completeButton"
+    );
+
+    if (!button) return;
+
+    const s1 = document.getElementById(matchId + "s1")?.value;
+    const s2 = document.getElementById(matchId + "s2")?.value;
+
+    const p1 = getPlayerName(matchId, 1);
+    const p2 = getPlayerName(matchId, 2);
+
+    const score1 = Number(s1);
+    const score2 = Number(s2);
+
+    if (
+        s1 === "" ||
+        s2 === "" ||
+        !p1 ||
+        !p2 ||
+        p1 === "Winner" ||
+        p2 === "Winner" ||
+        p1 === "BYE" ||
+        p2 === "BYE" ||
+        !(
+            (score1 >= 500 && score1 > score2) ||
+            (score2 >= 500 && score2 > score1)
+        )
+    ) {
+
+        alert(
+            "Both players and valid final scores are required."
+        );
+
+        return;
+    }
+
+    // First click: ask for confirmation.
+    if (button.dataset.confirming !== "yes") {
+
+        button.dataset.confirming = "yes";
+        button.textContent = "Confirm Lock?";
+        button.classList.add("confirming");
+
+        setTimeout(() => {
+
+            if (button.dataset.confirming === "yes") {
+
+                button.dataset.confirming = "";
+                button.textContent = "Complete Match";
+                button.classList.remove("confirming");
+
+            }
+
+        }, 10000);
+
+        return;
+    }
+
+    // Second click: finalize.
+    button.dataset.confirming = "";
+    button.classList.remove("confirming");
+
+    finalizingMatches.add(matchId);
+
+    button.disabled = true;
+    button.textContent = "Saving & Locking...";
+
+    const data = {
+
+        matchId: matchId,
+        action: "finalize",
+
+        player1: p1,
+        player2: p2,
+
+        score1: s1,
+        score2: s2,
+
+        breaks1:
+            document.getElementById(matchId + "b1")?.value ?? "",
+
+        breaks2:
+            document.getElementById(matchId + "b2")?.value ?? ""
+
+    };
+
+    try {
+
+        const response = await fetch(
+            "/.netlify/functions/saveScoreDurhamTest",
+            {
+                method: "POST",
+
+                headers: {
 // ============================================
 // DURHAM TEST - CONTROLLED SCORE SAVING
 // ============================================
