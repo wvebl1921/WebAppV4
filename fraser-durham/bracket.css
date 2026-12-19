@@ -1,3 +1,5 @@
+// Style Durham TEST match control buttons
+
 body{
     font-family:Arial,sans-serif;
     margin:0;
@@ -301,4 +303,52 @@ h1{
 }
 .phone a:hover{
     text-decoration:underline;
+}
+/* ============================================
+   DURHAM TEST - MATCH CONTROL BUTTONS
+   ============================================ */
+
+.complete-match-button {
+    display: block;
+    width: calc(100% - 12px);
+    margin: 8px 6px 6px;
+    padding: 9px 6px;
+
+    background: #176b35;
+    color: #ffffff;
+
+    border: none;
+    border-radius: 5px;
+
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+
+    text-align: center;
+}
+
+.complete-match-button:hover {
+    background: #115328;
+}
+
+.complete-match-button:disabled {
+    background: #777777;
+    cursor: not-allowed;
+}
+
+.complete-match-button.confirming {
+    background: #d97706;
+}
+
+.match-status {
+    font-size: 11px;
+    text-align: center;
+    margin: 4px 6px;
+    min-height: 14px;
+}
+
+.match-locked .score,
+.match-locked .breaks {
+    background: #eeeeee;
+    color: #555555;
 }
