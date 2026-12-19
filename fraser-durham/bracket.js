@@ -169,7 +169,30 @@ function durhamAdminMessage(message) {
 
     if (box) box.textContent = message;
 }
+// ============================================
+// DURHAM TEST - ADMIN BUTTON VISIBILITY
+// ============================================
 
+function updateDurhamAdminButtons() {
+
+    const authorized =
+        !!adminToken && Date.now() < adminExpiresAt;
+
+    document.querySelectorAll(".admin-edit-button")
+        .forEach(button => {
+
+            const id = button.id.replace(
+                "adminEditButton",
+                ""
+            );
+
+            button.hidden = !(
+                authorized &&
+                lockedMatches.has(id)
+            );
+
+        });
+}
 function durhamSessionValid() {
 
     if (!adminToken) return false;
@@ -254,7 +277,9 @@ async function loginDurhamAdmin() {
         document.getElementById(
             "durhamAdminLogoutButton"
         ).hidden = false;
-
+        
+        updateDurhamAdminButtons();
+        
     } catch (error) {
 
         adminToken = null;
