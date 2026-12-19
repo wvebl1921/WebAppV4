@@ -453,7 +453,7 @@ async function saveMatchToSheet(matchId){
     try{
 
         await fetch(
-            "/.netlify/functions/saveScoreDurham",
+            "/.netlify/functions/saveScoreDurhamTest",
             {
                 method:"POST",
 
