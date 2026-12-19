@@ -1,3 +1,4 @@
+// Add McLean TEST score loader to staging
 // =======================================
 // MCLEAN ADMIN LOCK - TEST ENVIRONMENT
 // Load scores from TEST Google Sheet only
