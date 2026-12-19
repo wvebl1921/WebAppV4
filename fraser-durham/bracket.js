@@ -1,3 +1,4 @@
+// Add Durham TEST admin correction buttons
 // Show Durham TEST admin edit buttons for locked matches
 // Add Durham TEST Edit Locked Match buttons
 // Connect Durham TEST administrator login
@@ -434,6 +435,24 @@ ${p2.phone}
     hidden
 >
     Edit Locked Match
+</button>
+
+<button
+    type="button"
+    class="admin-save-button"
+    id="${id}adminSaveButton"
+    hidden
+>
+    Save & Relock
+</button>
+
+<button
+    type="button"
+    class="admin-cancel-button"
+    id="${id}adminCancelButton"
+    hidden
+>
+    Cancel Correction
 </button>
 
 <div
