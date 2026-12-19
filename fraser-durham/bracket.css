@@ -526,3 +526,160 @@ h1{
 #durhamAdminLogoutButton[hidden] {
     display: none !important;
 }
+/* ============================================
+   DURHAM TEST - MCLEAN STYLE ADMIN CONTROLS
+   ============================================ */
+
+/* Centered administrator panel */
+
+#durhamAdminPanel {
+    width: 475px;
+    max-width: calc(100% - 24px);
+
+    margin: 8px auto 20px;
+    padding: 10px 14px;
+
+    background: #eef4ff;
+    border: 1px solid #b7c9e8;
+    border-radius: 7px;
+
+    box-sizing: border-box;
+    text-align: center;
+    font-family: Arial, sans-serif;
+}
+
+/* Login controls */
+
+.durham-admin-login {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+/* Administrator Login heading */
+
+.durham-admin-login::before {
+    content: "Administrator Login";
+    display: block;
+    width: 100%;
+
+    font-size: 12px;
+    font-weight: bold;
+    color: #12345a;
+}
+
+/* Password field */
+
+#durhamAdminPassword {
+    width: 190px;
+    max-width: 100%;
+
+    padding: 7px 9px;
+
+    border: 1px solid #9ca3af;
+    border-radius: 4px;
+
+    font-size: 12px;
+    box-sizing: border-box;
+}
+
+/* Login and Logout buttons */
+
+#durhamAdminLoginButton,
+#durhamAdminLogoutButton {
+    padding: 7px 12px;
+
+    border: none;
+    border-radius: 4px;
+
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#durhamAdminLoginButton {
+    background: #2457a6;
+}
+
+#durhamAdminLogoutButton {
+    background: #6b7280;
+}
+
+/* Administrator message */
+
+#durhamAdminMessage {
+    width: 100%;
+    margin-top: 3px;
+
+    color: #12345a;
+    font-size: 11px;
+    text-align: center;
+}
+
+/* Match correction buttons */
+
+.admin-edit-button,
+.admin-save-button,
+.admin-cancel-button {
+    display: block;
+    width: calc(100% - 12px);
+
+    margin: 5px 6px;
+    padding: 8px 5px;
+
+    border: none;
+    border-radius: 4px;
+
+    font-size: 12px;
+    font-weight: bold;
+    text-align: center;
+    cursor: pointer;
+}
+
+.admin-edit-button,
+.admin-save-button {
+    background: #2457a6;
+    color: #ffffff;
+}
+
+.admin-cancel-button {
+    background: #6b7280;
+    color: #ffffff;
+}
+
+/* Two-click Save & Relock */
+
+.admin-save-button.confirming {
+    background: #d97706;
+}
+
+/* Hide inactive buttons */
+
+.admin-edit-button[hidden],
+.admin-save-button[hidden],
+.admin-cancel-button[hidden],
+#durhamAdminLogoutButton[hidden] {
+    display: none !important;
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+
+    #durhamAdminPanel {
+        width: auto;
+        margin: 8px 12px 18px;
+    }
+
+    #durhamAdminPassword {
+        width: 100%;
+    }
+
+    #durhamAdminLoginButton,
+    #durhamAdminLogoutButton {
+        flex: 1;
+    }
+}
