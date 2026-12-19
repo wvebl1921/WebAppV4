@@ -190,10 +190,29 @@ function updateDurhamAdminButtons() {
             );
 
             button.hidden = !(
-                authorized &&
-                lockedMatches.has(id)
-            );
+    authorized &&
+    lockedMatches.has(id) &&
+    !adminEditingMatch
+);
+// Show correction controls only for the match being edited
+const editing = adminEditingMatch === id;
 
+const saveButton = document.getElementById(
+    id + "adminSaveButton"
+);
+
+if (saveButton) {
+    saveButton.hidden = !editing;
+}
+
+const cancelButton = document.getElementById(
+    id + "adminCancelButton"
+);
+
+if (cancelButton) {
+    cancelButton.hidden = !editing;
+}
+            
         });
 }
 function durhamSessionValid() {
