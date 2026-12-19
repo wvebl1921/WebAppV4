@@ -1,3 +1,4 @@
+// Add Durham TEST admin login interface
 // Restore Durham TEST lock button state after refresh
 // Repair Durham TEST saving and finalization
 // Add Durham TEST secure match finalization
@@ -112,6 +113,47 @@ let adminExpiresAt = 0;
 let adminSaving = false;
 
 let adminOriginalValues = null;
+
+// ============================================
+// DURHAM TEST - ADMIN LOGIN INTERFACE
+// ============================================
+
+const adminPanel = document.createElement("div");
+
+adminPanel.id = "durhamAdminPanel";
+
+adminPanel.innerHTML = `
+    <div class="durham-admin-login">
+        <input
+            type="password"
+            id="durhamAdminPassword"
+            placeholder="Administrator Password"
+            autocomplete="off"
+        >
+
+        <button
+            type="button"
+            id="durhamAdminLoginButton"
+        >
+            Admin Login
+        </button>
+
+        <button
+            type="button"
+            id="durhamAdminLogoutButton"
+            hidden
+        >
+            Logout
+        </button>
+
+        <div
+            id="durhamAdminMessage"
+            aria-live="polite"
+        ></div>
+    </div>
+`;
+
+document.body.prepend(adminPanel);
 
 function createMatch(id,p1,p2,isRound1=false){
 
