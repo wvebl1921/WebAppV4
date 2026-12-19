@@ -1,3 +1,4 @@
+// Hide Durham TEST admin controls after logout
 // Add Durham TEST admin correction buttons
 // Show Durham TEST admin edit buttons for locked matches
 // Add Durham TEST Edit Locked Match buttons
@@ -335,6 +336,8 @@ document.getElementById(
     durhamAdminMessage(
         "Administrator logged out."
     );
+
+    updateDurhamAdminButtons();
 });
 
 // ============================================
@@ -358,6 +361,8 @@ setInterval(() => {
         durhamAdminMessage(
             "Administrator session expired."
         );
+
+        updateDurhamAdminButtons();
     }
 
 }, 1000);
