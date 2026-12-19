@@ -1210,7 +1210,8 @@ async function saveDurhamAdminCorrection(id) {
 
     if (
         !winner ||
-        winner !== adminOriginalValues.winner
+        winner.trim() !==
+            String(adminOriginalValues.winner || "").trim()
     ) {
         durhamAdminMessage(
             "Valid final scores are required. " +
