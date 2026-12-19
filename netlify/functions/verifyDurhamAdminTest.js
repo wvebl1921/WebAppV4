@@ -109,4 +109,45 @@ exports.handler = async (event) => {
     };
 
     const encoded = Buffer
-   
+      .from(JSON.stringify(payload))
+      .toString("base64url");
+
+    const signature = crypto
+      .createHmac("sha256", secret)
+      .update(encoded)
+      .digest("base64url");
+
+    const token = encoded + "." + signature;
+
+    return reply(200, {
+      success: true,
+      authorized: true,
+      token: token,
+      expiresIn: 600
+    });
+
+  } catch (error) {
+
+    console.error(
+      "Durham TEST Admin Login Error:",
+      error.message
+    );
+
+    return reply(500, {
+      success: false,
+      error: "Administrator verification failed"
+    });
+  }
+};
+
+    console.error(
+      "Durham TEST Admin Login Error:",
+      error.message
+    );
+
+    return reply(500, {
+      success: false,
+      error: "Administrator verification failed"
+    });
+  }
+};
