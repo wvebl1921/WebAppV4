@@ -1,7 +1,3 @@
-// Fix Durham TEST admin login syntax
-// Trigger Durham ADMIN-TEST branch deployment
-// Create Durham TEST admin login function
-
 // ============================================
 // FRASER DURHAM - ADMIN TEST LOGIN
 // TEST ENVIRONMENT ONLY
@@ -129,18 +125,6 @@ exports.handler = async (event) => {
     });
 
   } catch (error) {
-
-    console.error(
-      "Durham TEST Admin Login Error:",
-      error.message
-    );
-
-    return reply(500, {
-      success: false,
-      error: "Administrator verification failed"
-    });
-  }
-};
 
     console.error(
       "Durham TEST Admin Login Error:",
