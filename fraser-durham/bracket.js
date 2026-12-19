@@ -167,10 +167,25 @@ ${p2.phone}
 />
 
 </div>
+
+<button
+    type="button"
+    class="complete-match-button"
+    id="${id}completeButton"
+>
+    Complete Match
+</button>
+
+<div
+    class="match-status"
+    id="${id}status"
+    aria-live="polite"
+></div>
+
+</div>
 `;
 
 }
-
 for(let i=0;i<8;i++){
 
 document.getElementById("round1")
