@@ -1383,9 +1383,34 @@ async function saveAdminCorrection(id){
     return;
   }
 
-  if(!confirm(
-    `Save corrected match ${id} and keep it locked?`
-  ))return;
+  // Two-click confirmation for administrator corrections
+  const confirmButton = document.getElementById(
+    id + "adminSaveButton"
+  );
+
+  if (!confirmButton) return;
+
+  if (confirmButton.dataset.confirming !== "yes") {
+
+    confirmButton.dataset.confirming = "yes";
+    confirmButton.textContent = "Confirm Save & Relock?";
+    confirmButton.style.backgroundColor = "#d97706";
+
+    setTimeout(() => {
+
+      if (confirmButton.dataset.confirming === "yes") {
+        confirmButton.dataset.confirming = "";
+        confirmButton.textContent = "Save & Relock";
+        confirmButton.style.backgroundColor = "";
+      }
+
+    }, 10000);
+
+    return;
+  }
+
+  confirmButton.dataset.confirming = "";
+  confirmButton.style.backgroundColor = "";
 
   adminSaving=true;
   renderAdminControls();
