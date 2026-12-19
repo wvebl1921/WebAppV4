@@ -176,39 +176,34 @@ exports.handler = async (event) => {
     }
 
     // ========================================
-    // ADMIN CORRECTION AUTHORIZATION
+    // LIVE SERVER SECURITY
     // ========================================
 
+    // Administrator corrections require
+    // a valid administrator token.
+
     if (action === "adminCorrect") {
-
       verifyAdminToken(data.adminToken);
-
-      const serverKey =
-        process.env.MCLEAN_SERVER_KEY;
-
-      if (!serverKey) {
-        return reply(503, {
-          success: false,
-          error: "LIVE server key not configured"
-        });
-      }
-
-      // Never accept a server key from browser.
-
-      delete data.serverKey;
-
-      // Insert trusted server key.
-
-      data.serverKey = serverKey;
-
-    } else {
-
-      // Ordinary saves must not carry
-      // privileged server credentials.
-
-      delete data.serverKey;
-
     }
+
+    // Every score-writing request requires
+    // the trusted Netlify server key.
+
+    const serverKey =
+      process.env.MCLEAN_SERVER_KEY;
+
+    if (!serverKey) {
+      return reply(503, {
+        success: false,
+        error: "LIVE server key not configured"
+      });
+    }
+
+    // Remove any key supplied by the browser.
+    delete data.serverKey;
+
+    // Insert the trusted Netlify server key.
+    data.serverKey = serverKey;
 
     // Do not forward browser authorization token.
 
