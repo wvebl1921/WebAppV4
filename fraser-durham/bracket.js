@@ -1,3 +1,4 @@
+// Add Durham TEST Edit Locked Match buttons
 // Connect Durham TEST administrator login
 // Add Durham TEST admin login interface
 // Restore Durham TEST lock button state after refresh
@@ -399,6 +400,14 @@ ${p2.phone}
     id="${id}completeButton"
 >
     Complete Match
+</button>
+<button
+    type="button"
+    class="admin-edit-button"
+    id="${id}adminEditButton"
+    hidden
+>
+    Edit Locked Match
 </button>
 
 <div
