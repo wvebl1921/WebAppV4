@@ -1,3 +1,4 @@
+// Fix Complete Match confirmation for mobile and Google Sites
 // Prepare McLean LIVE admin connections
 // Trigger Netlify staging deployment
 // ============================================
@@ -886,9 +887,34 @@ async function completeMatch(matchId){
     return;
   }
 
-  if(!confirm(
-    "Complete this match and lock the scores and breaks?"
-  ))return;
+  // Two-click confirmation without browser popups
+  const confirmButton = document.getElementById(
+    matchId + "completeButton"
+  );
+
+  if (!confirmButton) return;
+
+  if (confirmButton.dataset.confirming !== "yes") {
+
+    confirmButton.dataset.confirming = "yes";
+    confirmButton.textContent = "Confirm Lock?";
+    confirmButton.style.backgroundColor = "#d97706";
+
+    setTimeout(() => {
+
+      if (confirmButton.dataset.confirming === "yes") {
+        confirmButton.dataset.confirming = "";
+        confirmButton.textContent = "Complete Match";
+        confirmButton.style.backgroundColor = "";
+      }
+
+    }, 10000);
+
+    return;
+  }
+
+  confirmButton.dataset.confirming = "";
+  confirmButton.style.backgroundColor = "";
 
   clearTimeout(pendingTimers[matchId]);
 
