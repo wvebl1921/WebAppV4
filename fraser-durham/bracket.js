@@ -303,13 +303,6 @@ document.getElementById(
 
 saveScores();
 
-[
-"m1","m2","m3","m4",
-"m5","m6","m7","m8",
-"q1","q2","q3","q4",
-"s1","s2","f1"
-].forEach(saveMatchToSheet);
-
 updateProgress();
 
 }
