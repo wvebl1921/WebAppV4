@@ -126,7 +126,9 @@ adminPanel.innerHTML = `
     </div>
 `;
 
-document.body.prepend(adminPanel);
+document.getElementById(
+    "durhamAdminLocation"
+).appendChild(adminPanel);
 
 // ============================================
 // DURHAM TEST - ADMIN LOGIN
