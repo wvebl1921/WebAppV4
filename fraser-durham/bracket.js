@@ -494,10 +494,27 @@ async function saveMatchToSheet(matchId){
     }
 
 }
-document.addEventListener(
-"change",
-calculate
-);
+// ============================================
+// DURHAM TEST - CONTROLLED SCORE SAVING
+// ============================================
+
+document.addEventListener("change", async (event) => {
+
+    const box = event.target;
+
+    if (!box.matches(".score, .breaks")) {
+        return;
+    }
+
+    const matchId = box.id.replace(/[sb][12]$/, "");
+
+    // Update winner advancement and progress.
+    calculate();
+
+    // Save only the match that changed.
+    await saveMatchToSheet(matchId);
+
+});
 
 function centerMatch(topId,bottomId,targetId){
 
