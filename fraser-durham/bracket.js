@@ -1,3 +1,4 @@
+// Connect Durham TEST administrator login
 // Add Durham TEST admin login interface
 // Restore Durham TEST lock button state after refresh
 // Repair Durham TEST saving and finalization
@@ -154,6 +155,184 @@ adminPanel.innerHTML = `
 `;
 
 document.body.prepend(adminPanel);
+
+// ============================================
+// DURHAM TEST - ADMIN LOGIN
+// ============================================
+
+function durhamAdminMessage(message) {
+
+    const box = document.getElementById(
+        "durhamAdminMessage"
+    );
+
+    if (box) box.textContent = message;
+}
+
+function durhamSessionValid() {
+
+    if (!adminToken) return false;
+
+    if (Date.now() >= adminExpiresAt) {
+
+        adminToken = null;
+        adminExpiresAt = 0;
+
+        return false;
+    }
+
+    return true;
+}
+
+async function loginDurhamAdmin() {
+
+    const input = document.getElementById(
+        "durhamAdminPassword"
+    );
+
+    const button = document.getElementById(
+        "durhamAdminLoginButton"
+    );
+
+    if (!input.value) {
+
+        durhamAdminMessage(
+            "Enter the administrator password."
+        );
+
+        return;
+    }
+
+    button.disabled = true;
+
+    durhamAdminMessage(
+        "Verifying administrator..."
+    );
+
+    try {
+
+        const response = await fetch(
+            "/.netlify/functions/verifyDurhamAdminTest",
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    password: input.value
+                })
+            }
+        );
+
+        const result = await response.json();
+
+        if (
+            !response.ok ||
+            result.authorized !== true ||
+            !result.token
+        ) {
+            throw new Error(
+                result.error || "Login failed"
+            );
+        }
+
+        adminToken = result.token;
+
+        adminExpiresAt =
+            Date.now() +
+            Math.min(600, result.expiresIn) * 1000;
+
+        input.value = "";
+
+        durhamAdminMessage(
+            "Administrator authorized for 10 minutes."
+        );
+
+        document.getElementById(
+            "durhamAdminLogoutButton"
+        ).hidden = false;
+
+    } catch (error) {
+
+        adminToken = null;
+        adminExpiresAt = 0;
+
+        input.value = "";
+
+        durhamAdminMessage(
+            "Login failed: " + error.message
+        );
+
+    } finally {
+
+        button.disabled = false;
+    }
+}
+
+// ============================================
+// LOGIN BUTTON EVENTS
+// ============================================
+
+document.getElementById(
+    "durhamAdminLoginButton"
+).addEventListener(
+    "click",
+    loginDurhamAdmin
+);
+
+document.getElementById(
+    "durhamAdminPassword"
+).addEventListener("keydown", event => {
+
+    if (event.key === "Enter") {
+
+        event.preventDefault();
+        loginDurhamAdmin();
+    }
+});
+
+document.getElementById(
+    "durhamAdminLogoutButton"
+).addEventListener("click", () => {
+
+    adminToken = null;
+    adminExpiresAt = 0;
+
+    document.getElementById(
+        "durhamAdminLogoutButton"
+    ).hidden = true;
+
+    durhamAdminMessage(
+        "Administrator logged out."
+    );
+});
+
+// ============================================
+// ADMIN SESSION TIMER
+// ============================================
+
+setInterval(() => {
+
+    if (
+        adminToken &&
+        Date.now() >= adminExpiresAt
+    ) {
+
+        adminToken = null;
+        adminExpiresAt = 0;
+
+        document.getElementById(
+            "durhamAdminLogoutButton"
+        ).hidden = true;
+
+        durhamAdminMessage(
+            "Administrator session expired."
+        );
+    }
+
+}, 1000);
 
 function createMatch(id,p1,p2,isRound1=false){
 
