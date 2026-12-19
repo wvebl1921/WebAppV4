@@ -370,76 +370,94 @@ box.value=scores[box.id];
 
 updateProgress();
 }
-async function loadSheetScores(){
+// ============================================
+// DURHAM TEST - LOAD SCORES AND MATCH LOCKS
+// ============================================
 
-    try{
+async function loadSheetScores() {
 
-        const response =
-            await fetch(API_URL);
+    try {
 
-        const data =
-            await response.json();
+        const response = await fetch(API_URL, {
+            cache: "no-store"
+        });
 
-		data.forEach(match=>{
+        if (!response.ok) {
+            throw new Error(
+                "Sheet returned HTTP " + response.status
+            );
+        }
 
-            const s1 =
-                document.getElementById(
-                    match.matchId + "s1"
-                );
+        const data = await response.json();
 
-            const s2 =
-                document.getElementById(
-                    match.matchId + "s2"
-                );
+        if (!Array.isArray(data)) {
+            throw new Error(
+                "Unexpected Google Sheet response"
+            );
+        }
 
-            const b1 =
-                document.getElementById(
-                    match.matchId + "b1"
-                );
+        data.forEach(match => {
 
-            const b2 =
-                document.getElementById(
-                    match.matchId + "b2"
-                );
+            const id = String(match.matchId || "").trim();
 
-            if(s1) s1.value = match.score1 || "";
-            if(s2) s2.value = match.score2 || "";
+            const box = document.getElementById(id);
 
-            if(b1) b1.value = match.breaks1 || "";
-            if(b2) b2.value = match.breaks2 || "";
+            if (!box) return;
+
+            const locked =
+                match.locked === true ||
+                String(match.locked).toUpperCase() === "TRUE";
+
+            if (locked) {
+                lockedMatches.add(id);
+            } else {
+                lockedMatches.delete(id);
+            }
+
+            // Do not overwrite a match during admin editing.
+            if (adminEditingMatch === id) return;
+
+            [
+                ["s1", "score1"],
+                ["s2", "score2"],
+                ["b1", "breaks1"],
+                ["b2", "breaks2"]
+            ].forEach(([suffix, key]) => {
+
+                const input = document.getElementById(id + suffix);
+
+                if (!input) return;
+
+                const value = match[key];
+
+                input.value =
+                    value === null || value === undefined
+                        ? ""
+                        : String(value);
+
+                input.disabled = locked;
+
+            });
+
+            box.classList.toggle("match-locked", locked);
 
         });
 
-setPlayer("q1","p1",getWinner("m1"));
-setPlayer("q1","p2",getWinner("m2"));
+        // Recalculate winner advancement.
+        calculate();
 
-setPlayer("q2","p1",getWinner("m3"));
-setPlayer("q2","p2",getWinner("m4"));
+        updateProgress();
 
-setPlayer("q3","p1",getWinner("m5"));
-setPlayer("q3","p2",getWinner("m6"));
+        return true;
 
-setPlayer("q4","p1",getWinner("m7"));
-setPlayer("q4","p2",getWinner("m8"));
-
-setPlayer("s1","p1",getWinner("q1"));
-setPlayer("s1","p2",getWinner("q2"));
-
-setPlayer("s2","p1",getWinner("q3"));
-setPlayer("s2","p2",getWinner("q4"));
-
-setPlayer("f1","p1",getWinner("s1"));
-setPlayer("f1","p2",getWinner("s2"));
-
-updateProgress();
-
-    }
-    catch(error){
+    } catch (error) {
 
         console.error(
-            "Sheet Load Error",
+            "Durham TEST Sheet Load Error:",
             error
         );
+
+        return false;
 
     }
 
