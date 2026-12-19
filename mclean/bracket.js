@@ -2,12 +2,13 @@
 // JACK MCLEAN LIVE - ADMIN LOCK
 // Production configuration
 // ============================================
+// Connect McLean admin staging to TEST environment
 
 const RACE_TO = 400;
 const STORAGE_KEY = "jack-mclean";
-const LOAD_URL = "/.netlify/functions/loadScoreMcLean";
-const SAVE_URL = "/.netlify/functions/saveScoreMcLean";
-const ADMIN_AUTH_URL = "/.netlify/functions/verifyMcLeanAdmin";
+const LOAD_URL = "/.netlify/functions/loadScoreMcLeanTest";
+const SAVE_URL = "/.netlify/functions/saveScoreMcLeanTest";
+const ADMIN_AUTH_URL = "/.netlify/functions/verifyMcLeanAdminTest";
 const REFRESH_SECONDS = 60;
 
 const ALL_MATCHES = [
