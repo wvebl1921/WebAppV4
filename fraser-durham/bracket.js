@@ -505,23 +505,11 @@ function getPlayerName(matchId, playerNumber){
 
 async function saveMatchToSheet(matchId) {
 
-    console.log("Saving Durham TEST Match:", matchId);
-
-    const match = document.getElementById(matchId);
-
-    if (!match) {
-        console.error("Match not found:", matchId);
-        return false;
-    }
-
     const data = {
-
         matchId: matchId,
-
         action: "save",
 
         player1: getPlayerName(matchId, 1),
-
         player2: getPlayerName(matchId, 2),
 
         score1:
@@ -535,7 +523,6 @@ async function saveMatchToSheet(matchId) {
 
         breaks2:
             document.getElementById(matchId + "b2")?.value ?? ""
-
     };
 
     try {
@@ -544,11 +531,9 @@ async function saveMatchToSheet(matchId) {
             "/.netlify/functions/saveScoreDurhamTest",
             {
                 method: "POST",
-
                 headers: {
                     "Content-Type": "application/json"
                 },
-
                 body: JSON.stringify(data)
             }
         );
@@ -556,17 +541,14 @@ async function saveMatchToSheet(matchId) {
         const result = await response.json();
 
         if (!response.ok || result.success !== true) {
-
             throw new Error(
-                result.error || "Google Sheets rejected the save"
+                result.error || "Score save failed"
             );
-
         }
 
         console.log(
             "Durham TEST Match Saved:",
-            matchId,
-            result
+            matchId
         );
 
         return true;
@@ -574,16 +556,15 @@ async function saveMatchToSheet(matchId) {
     } catch (error) {
 
         console.error(
-            "Durham TEST Save Failed:",
+            "Durham TEST Save Error:",
             matchId,
-            error.message
+            error
         );
 
         return false;
-
     }
-
 }
+
 // ============================================
 // DURHAM TEST - COMPLETE MATCH
 // ============================================
@@ -594,9 +575,7 @@ async function finalizeMatch(matchId) {
         lockedMatches.has(matchId) ||
         finalizingMatches.has(matchId) ||
         adminEditingMatch
-    ) {
-        return;
-    }
+    ) return;
 
     const button = document.getElementById(
         matchId + "completeButton"
@@ -604,8 +583,11 @@ async function finalizeMatch(matchId) {
 
     if (!button) return;
 
-    const s1 = document.getElementById(matchId + "s1")?.value;
-    const s2 = document.getElementById(matchId + "s2")?.value;
+    const s1 =
+        document.getElementById(matchId + "s1")?.value ?? "";
+
+    const s2 =
+        document.getElementById(matchId + "s2")?.value ?? "";
 
     const p1 = getPlayerName(matchId, 1);
     const p2 = getPlayerName(matchId, 2);
@@ -628,14 +610,20 @@ async function finalizeMatch(matchId) {
         )
     ) {
 
-        alert(
-            "Both players and valid final scores are required."
+        const status = document.getElementById(
+            matchId + "status"
         );
+
+        if (status) {
+            status.textContent =
+                "Both players and valid final scores are required.";
+        }
 
         return;
     }
 
-    // First click: ask for confirmation.
+    // FIRST CLICK: CONFIRMATION
+
     if (button.dataset.confirming !== "yes") {
 
         button.dataset.confirming = "yes";
@@ -649,7 +637,6 @@ async function finalizeMatch(matchId) {
                 button.dataset.confirming = "";
                 button.textContent = "Complete Match";
                 button.classList.remove("confirming");
-
             }
 
         }, 10000);
@@ -657,7 +644,8 @@ async function finalizeMatch(matchId) {
         return;
     }
 
-    // Second click: finalize.
+    // SECOND CLICK: FINALIZE
+
     button.dataset.confirming = "";
     button.classList.remove("confirming");
 
@@ -667,7 +655,6 @@ async function finalizeMatch(matchId) {
     button.textContent = "Saving & Locking...";
 
     const data = {
-
         matchId: matchId,
         action: "finalize",
 
@@ -682,7 +669,6 @@ async function finalizeMatch(matchId) {
 
         breaks2:
             document.getElementById(matchId + "b2")?.value ?? ""
-
     };
 
     try {
@@ -691,8 +677,92 @@ async function finalizeMatch(matchId) {
             "/.netlify/functions/saveScoreDurhamTest",
             {
                 method: "POST",
-
                 headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(data)
+            }
+        );
+
+        const result = await response.json();
+
+        if (
+            !response.ok ||
+            result.success !== true ||
+            result.locked !== true
+        ) {
+            throw new Error(
+                result.error || "Match locking failed"
+            );
+        }
+
+        lockedMatches.add(matchId);
+
+        ["s1", "s2", "b1", "b2"].forEach(field => {
+
+            const input = document.getElementById(
+                matchId + field
+            );
+
+            if (input) input.disabled = true;
+        });
+
+        document.getElementById(matchId)
+            ?.classList.add("match-locked");
+
+        button.textContent = "Match Locked";
+
+        const status = document.getElementById(
+            matchId + "status"
+        );
+
+        if (status) {
+            status.textContent =
+                "Match completed and locked";
+        }
+
+    } catch (error) {
+
+        console.error(
+            "Durham TEST Finalize Error:",
+            error
+        );
+
+        button.disabled = false;
+        button.textContent = "Complete Match";
+
+        const status = document.getElementById(
+            matchId + "status"
+        );
+
+        if (status) {
+            status.textContent =
+                "Match locking failed";
+        }
+
+    } finally {
+
+        finalizingMatches.delete(matchId);
+    }
+}
+
+// ============================================
+// DURHAM TEST - COMPLETE MATCH BUTTON EVENTS
+// ============================================
+
+document.querySelectorAll(".complete-match-button")
+    .forEach(button => {
+
+        button.addEventListener("click", () => {
+
+            const matchId = button.id.replace(
+                "completeButton",
+                ""
+            );
+
+            finalizeMatch(matchId);
+        });
+    });
 // ============================================
 // DURHAM TEST - CONTROLLED SCORE SAVING
 // ============================================
