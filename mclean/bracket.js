@@ -1,3 +1,4 @@
+// Prepare McLean LIVE admin connections
 // Trigger Netlify staging deployment
 // ============================================
 // JACK MCLEAN LIVE - ADMIN LOCK
