@@ -345,6 +345,19 @@ document.getElementById(
     "durhamAdminLogoutButton"
 ).addEventListener("click", () => {
 
+    // Cancel unfinished correction before logout.
+    if (adminEditingMatch && !adminSaving) {
+        cancelDurhamAdminEdit();
+    }
+
+    // Do not interrupt an active save.
+    if (adminSaving) {
+        durhamAdminMessage(
+            "Wait for the correction to finish saving."
+        );
+        return;
+    }
+
     adminToken = null;
     adminExpiresAt = 0;
 
@@ -369,6 +382,12 @@ setInterval(() => {
         adminToken &&
         Date.now() >= adminExpiresAt
     ) {
+
+        // Discard unfinished corrections.
+        // Allow an active save request to finish.
+        if (adminEditingMatch && !adminSaving) {
+            cancelDurhamAdminEdit();
+        }
 
         adminToken = null;
         adminExpiresAt = 0;
@@ -1085,6 +1104,278 @@ document.querySelectorAll(".complete-match-button")
             finalizeMatch(matchId);
         });
     });
+
+// ============================================
+// DURHAM TEST - ADMIN CORRECTIONS
+// ============================================
+
+function durhamReadFields(id) {
+    const values = {};
+
+    ["s1", "s2", "b1", "b2"].forEach(field => {
+        values[field] =
+            document.getElementById(id + field).value;
+    });
+
+    return values;
+}
+
+function durhamRestoreFields(id, values) {
+    ["s1", "s2", "b1", "b2"].forEach(field => {
+        document.getElementById(id + field).value =
+            values[field];
+    });
+}
+
+function durhamLockFields(id) {
+    ["s1", "s2", "b1", "b2"].forEach(field => {
+        document.getElementById(id + field).disabled = true;
+    });
+
+    document.getElementById(id)
+        .classList.add("match-locked");
+}
+
+function durhamFinishAdminEdit(id) {
+    adminEditingMatch = null;
+    adminOriginalValues = null;
+    adminSaving = false;
+
+    durhamLockFields(id);
+    updateDurhamAdminButtons();
+    calculate();
+}
+
+// ============================================
+// BEGIN ADMIN EDIT
+// ============================================
+
+async function beginDurhamAdminEdit(id) {
+
+    if (
+        !durhamSessionValid() ||
+        adminEditingMatch ||
+        !lockedMatches.has(id)
+    ) return;
+
+    const loaded = await loadSheetScores();
+
+    if (!loaded || !durhamSessionValid()) {
+        durhamAdminMessage(
+            "Unable to refresh match. Please log in again."
+        );
+        return;
+    }
+
+    adminOriginalValues = {
+        ...durhamReadFields(id),
+        winner: getWinner(id)
+    };
+
+    adminEditingMatch = id;
+
+    ["s1", "s2", "b1", "b2"].forEach(field => {
+        document.getElementById(id + field).disabled = false;
+    });
+
+    durhamAdminMessage(
+        "Editing " + id +
+        ". Correct scores or breaks, then Save & Relock."
+    );
+
+    updateDurhamAdminButtons();
+}
+
+// ============================================
+// CANCEL ADMIN CORRECTION
+// ============================================
+
+function cancelDurhamAdminEdit() {
+
+    if (!adminEditingMatch || adminSaving) return;
+
+    const id = adminEditingMatch;
+
+    if (adminOriginalValues) {
+        durhamRestoreFields(id, adminOriginalValues);
+    }
+
+    durhamFinishAdminEdit(id);
+
+    durhamAdminMessage(
+        "Correction cancelled. No changes saved."
+    );
+}
+
+// ============================================
+// SAVE AND RELOCK
+// ============================================
+
+async function saveDurhamAdminCorrection(id) {
+
+    if (
+        adminEditingMatch !== id ||
+        adminSaving
+    ) return;
+
+    if (!durhamSessionValid()) {
+        durhamAdminMessage(
+            "Administrator session expired. Log in again."
+        );
+        return;
+    }
+
+    const values = durhamReadFields(id);
+
+    const score1 = values.s1 === ""
+        ? NaN : Number(values.s1);
+
+    const score2 = values.s2 === ""
+        ? NaN : Number(values.s2);
+
+    const winner =
+        score1 >= 500 && score1 > score2
+            ? getPlayerName(id, 1)
+            : score2 >= 500 && score2 > score1
+                ? getPlayerName(id, 2)
+                : null;
+
+    if (
+        !winner ||
+        winner !== adminOriginalValues.winner
+    ) {
+        durhamAdminMessage(
+            "Valid final scores are required. " +
+            "Changing the winner is not supported."
+        );
+        return;
+    }
+
+    const button = document.getElementById(
+        id + "adminSaveButton"
+    );
+
+    if (!button) return;
+
+    // Two-click confirmation
+    if (button.dataset.confirming !== "yes") {
+
+        button.dataset.confirming = "yes";
+        button.textContent = "Confirm Save & Relock?";
+        button.classList.add("confirming");
+
+        setTimeout(() => {
+            if (button.dataset.confirming === "yes") {
+                button.dataset.confirming = "";
+                button.textContent = "Save & Relock";
+                button.classList.remove("confirming");
+            }
+        }, 10000);
+
+        return;
+    }
+
+    button.dataset.confirming = "";
+    button.classList.remove("confirming");
+
+    adminSaving = true;
+    button.disabled = true;
+
+    try {
+
+        const response = await fetch(
+            "/.netlify/functions/saveScoreDurhamTest",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    matchId: id,
+                    action: "adminCorrect",
+                    adminToken: adminToken,
+                    player1: getPlayerName(id, 1),
+                    player2: getPlayerName(id, 2),
+                    score1: values.s1,
+                    score2: values.s2,
+                    breaks1: values.b1,
+                    breaks2: values.b2
+                })
+            }
+        );
+
+        const result = await response.json();
+
+        if (
+            !response.ok ||
+            result.success !== true ||
+            result.locked !== true
+        ) {
+            throw new Error(
+                result.error || "Correction failed"
+            );
+        }
+
+        durhamFinishAdminEdit(id);
+
+        durhamAdminMessage(
+            "Match " + id + " saved and relocked."
+        );
+
+    } catch (error) {
+
+        console.error(
+            "Durham TEST Admin Save Error:",
+            error
+        );
+
+        durhamAdminMessage(
+            "Correction not saved: " + error.message
+        );
+
+    } finally {
+
+        adminSaving = false;
+        button.disabled = false;
+        button.textContent = "Save & Relock";
+    }
+}
+
+// ============================================
+// ADMIN CORRECTION BUTTON EVENTS
+// ============================================
+
+document.querySelectorAll(".admin-edit-button")
+    .forEach(button => {
+
+        const id = button.id.replace(
+            "adminEditButton", ""
+        );
+
+        button.addEventListener("click", () => {
+            beginDurhamAdminEdit(id);
+        });
+    });
+
+document.querySelectorAll(".admin-save-button")
+    .forEach(button => {
+
+        const id = button.id.replace(
+            "adminSaveButton", ""
+        );
+
+        button.addEventListener("click", () => {
+            saveDurhamAdminCorrection(id);
+        });
+    });
+
+document.querySelectorAll(".admin-cancel-button")
+    .forEach(button => {
+
+        button.addEventListener("click", () => {
+            cancelDurhamAdminEdit();
+        });
+    });
 // ============================================
 // DURHAM TEST - CONTROLLED SCORE SAVING
 // ============================================
@@ -1098,6 +1389,16 @@ document.addEventListener("change", async (event) => {
     }
 
     const matchId = box.id.replace(/[sb][12]$/, "");
+
+    // Never send an ordinary save during admin correction
+    // or while a match is being finalized.
+    if (
+        adminEditingMatch === matchId ||
+        lockedMatches.has(matchId) ||
+        finalizingMatches.has(matchId)
+    ) {
+        return;
+    }
 
     // Update winner advancement and progress.
     calculate();
