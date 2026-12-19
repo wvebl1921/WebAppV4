@@ -442,55 +442,87 @@ function getPlayerName(matchId, playerNumber){
     return "";
 
 }
-async function saveMatchToSheet(matchId){
+// ============================================
+// DURHAM TEST - VERIFIED SCORE SAVING
+// ============================================
 
-    console.log("Saving Match:", matchId);
+async function saveMatchToSheet(matchId) {
 
-    try{
+    console.log("Saving Durham TEST Match:", matchId);
 
-        await fetch(
+    const match = document.getElementById(matchId);
+
+    if (!match) {
+        console.error("Match not found:", matchId);
+        return false;
+    }
+
+    const data = {
+
+        matchId: matchId,
+
+        action: "save",
+
+        player1: getPlayerName(matchId, 1),
+
+        player2: getPlayerName(matchId, 2),
+
+        score1:
+            document.getElementById(matchId + "s1")?.value ?? "",
+
+        score2:
+            document.getElementById(matchId + "s2")?.value ?? "",
+
+        breaks1:
+            document.getElementById(matchId + "b1")?.value ?? "",
+
+        breaks2:
+            document.getElementById(matchId + "b2")?.value ?? ""
+
+    };
+
+    try {
+
+        const response = await fetch(
             "/.netlify/functions/saveScoreDurhamTest",
             {
-                method:"POST",
+                method: "POST",
 
-                headers:{
-                    "Content-Type":"application/json"
+                headers: {
+                    "Content-Type": "application/json"
                 },
 
-                body: JSON.stringify({
-
-                    matchId: matchId,
-
-                    player1:
-                        getPlayerName(matchId, 1),
-
-                    player2:
-                        getPlayerName(matchId, 2),
-
-                    score1:
-                        document.getElementById(matchId+"s1")?.value || "",
-
-                    score2:
-                        document.getElementById(matchId+"s2")?.value || "",
-
-                    breaks1:
-                        document.getElementById(matchId+"b1")?.value || "",
-
-                    breaks2:
-                        document.getElementById(matchId+"b2")?.value || "",
-
-                    locked:""
-
-                })
+                body: JSON.stringify(data)
             }
         );
-}
-    catch(error){
+
+        const result = await response.json();
+
+        if (!response.ok || result.success !== true) {
+
+            throw new Error(
+                result.error || "Google Sheets rejected the save"
+            );
+
+        }
+
+        console.log(
+            "Durham TEST Match Saved:",
+            matchId,
+            result
+        );
+
+        return true;
+
+    } catch (error) {
 
         console.error(
-            "Save Error",
-            error
+            "Durham TEST Save Failed:",
+            matchId,
+            error.message
         );
+
+        return false;
 
     }
 
