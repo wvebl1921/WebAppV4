@@ -123,16 +123,33 @@ exports.handler = async (event) => {
 
     const action = data.action || "save";
 
-    if (
-      action !== "save" &&
-      action !== "finalize" &&
-      action !== "adminCorrect"
-    ) {
-      return reply(400, {
-        success: false,
-        error: "Invalid action"
-      });
-    }
+if (
+  action !== "save" &&
+  action !== "finalize" &&
+  action !== "adminCorrect" &&
+  action !== "checkAdmin"
+) {
+  return reply(400, {
+    success: false,
+    error: "Invalid action"
+  });
+}
+
+// ========================================
+// READ-ONLY ADMIN AUTHORIZATION CHECK
+// ========================================
+
+if (action === "checkAdmin") {
+
+  verifyAdminToken(data.adminToken);
+
+  return reply(200, {
+    success: true,
+    authorized: true,
+    message: "Admin token valid"
+  });
+
+}
 
     // ========================================
     // ADMIN CORRECTION AUTHORIZATION
