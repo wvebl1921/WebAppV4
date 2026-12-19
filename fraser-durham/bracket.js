@@ -1,3 +1,4 @@
+// Restore Durham TEST lock button state after refresh
 // Repair Durham TEST saving and finalization
 // Add Durham TEST secure match finalization
 // Add Durham TEST Complete Match buttons
@@ -459,6 +460,27 @@ async function loadSheetScores() {
             });
 
             box.classList.toggle("match-locked", locked);
+            // Update Complete Match button after loading Sheet
+            const button = document.getElementById(
+                id + "completeButton"
+            );
+
+            if (button) {
+
+                button.disabled = locked;
+
+                button.textContent = locked
+                    ? "Match Locked"
+                    : "Complete Match";
+
+                button.classList.toggle(
+                    "confirming",
+                    false
+                );
+
+                button.dataset.confirming = "";
+
+            }
 
         });
 
