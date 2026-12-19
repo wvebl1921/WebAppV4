@@ -1,35 +1,3 @@
-// Hide Durham TEST admin controls after logout
-// Add Durham TEST admin correction buttons
-// Show Durham TEST admin edit buttons for locked matches
-// Add Durham TEST Edit Locked Match buttons
-// Connect Durham TEST administrator login
-// Add Durham TEST admin login interface
-// Restore Durham TEST lock button state after refresh
-// Repair Durham TEST saving and finalization
-// Add Durham TEST secure match finalization
-// Add Durham TEST Complete Match buttons
-// Load Durham TEST match lock status
-// Add Durham TEST match lock state tracking
-// Verify Durham TEST score saves
-// Save only edited Durham TEST match
-// Prevent Durham TEST recalculation from saving all matches
-// Route Durham TEST saves to TEST backend
-// Connect Durham TEST bracket to TEST Google Sheet
-// DURHAM CLOUD SAVE WORKING
-// Scores save to oogle Sheets
-// Breaks save to Google Sheet
-// LocalStorage backup works
-// Mobile tested
-// Desktop tested
-// DURHAM LIVE SYNC VERSION
-// Browser → Netlify → Apps Script → Google Sheet
-// Auto-refresh every 15 seconds
-// Desktop / Mobile sync verified
-// December 7, 2026
-// Changed input so more stable
-// Recording properly on Google sheets
-// December 11, 2026
-
 const PLAYERS = [
 
 {
