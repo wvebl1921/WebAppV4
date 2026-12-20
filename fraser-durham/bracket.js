@@ -142,8 +142,31 @@ ${p2.phone}
 />
 
 </div>
-`;
 
+<div class="match-controls">
+
+    <button type="button" class="save-match-btn">
+        Save Match
+    </button>
+
+    <button type="button" class="complete-match-btn">
+        Complete & Lock
+    </button>
+
+    <button type="button" class="admin-unlock-btn">
+        Admin Unlock
+    </button>
+
+    <button type="button" class="admin-save-btn" hidden>
+        Save & Relock
+    </button>
+
+    <button type="button" class="admin-cancel-btn" hidden>
+        Cancel Correction
+    </button>
+
+</div>
+`;
 }
 
 for(let i=0;i<8;i++){
