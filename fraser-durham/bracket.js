@@ -83,7 +83,7 @@ const PLAYERS = [
 
 ];
 const API_URL =
-"https://script.google.com/macros/s/AKfycbyf4uaFS3tuB94ElW_kS_p5PLsQ0Pp6o8hIoCVpSD30C9V3BXIvmefZV8XSrP3zjw3X/exec";
+"https://script.google.com/macros/s/AKfycbwoZqmSWPFsh8bdKatKtEcQeBvNugNmso7V5SDWHEJfz7kLjeLyYUU6ncdBpDL3n2ioeQ/exec";
 function createMatch(id,p1,p2,isRound1=false){
 
 return `
