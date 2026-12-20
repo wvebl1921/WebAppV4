@@ -413,3 +413,71 @@ h1{
     color: #555;
     cursor: not-allowed;
 }
+
+/* =====================================
+   DURHAM ADMIN CORRECTION BUTTONS
+   STAGING ONLY
+===================================== */
+
+/* Edit Locked Match */
+.admin-edit-button {
+    background: #2859a3;
+    color: white;
+}
+
+/* Save & Relock */
+.admin-save-button {
+    background: #176b35;
+    color: white;
+}
+
+/* Cancel Correction */
+.admin-cancel-button {
+    background: #777;
+    color: white;
+}
+
+/* Shared button styling */
+.admin-edit-button,
+.admin-save-button,
+.admin-cancel-button {
+    display: block;
+    width: calc(100% - 12px);
+    margin: 6px;
+    padding: 8px 10px;
+    border: none;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+    text-align: center;
+}
+
+/* Confirmation state */
+.admin-save-button.confirming {
+    background: #d97706;
+    color: white;
+}
+
+/* Hover effects */
+.admin-edit-button:hover,
+.admin-save-button:hover,
+.admin-cancel-button:hover {
+    filter: brightness(0.9);
+}
+
+/* Preserve hidden controls */
+.admin-edit-button[hidden],
+.admin-save-button[hidden],
+.admin-cancel-button[hidden] {
+    display: none;
+}
+
+/* Disabled state */
+.admin-edit-button:disabled,
+.admin-save-button:disabled,
+.admin-cancel-button:disabled {
+    background: #b8b8b8;
+    color: #555;
+    cursor: not-allowed;
+}
