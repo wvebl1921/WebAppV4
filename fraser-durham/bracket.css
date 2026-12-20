@@ -302,3 +302,73 @@ h1{
 .phone a:hover{
     text-decoration:underline;
 }
+/* =====================================
+   DURHAM ADMIN LOGIN
+   McLEAN MATCHING STYLE
+   STAGING ONLY
+===================================== */
+
+#durhamAdminLocation {
+    display: flex;
+    justify-content: center;
+    margin: 10px auto 20px;
+}
+
+#durhamAdminLocation .durham-admin-login {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 475px;
+    padding: 14px 18px;
+    background: #eef4ff;
+    border: 1px solid #a9c1df;
+    border-radius: 7px;
+    text-align: center;
+}
+
+#durhamAdminPassword {
+    width: 190px;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 8px;
+    border: 1px solid #aaa;
+    border-radius: 3px;
+    font-size: 13px;
+}
+
+#durhamAdminLoginButton,
+#durhamAdminLogoutButton {
+    padding: 8px 12px;
+    background: #2859a3;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#durhamAdminLoginButton:hover,
+#durhamAdminLogoutButton:hover {
+    background: #19457f;
+}
+
+#durhamAdminMessage {
+    margin-top: 8px;
+    font-size: 12px;
+    color: #003366;
+}
+
+#durhamAdminLocation button[hidden] {
+    display: none;
+}
+
+@media (max-width: 480px) {
+    #durhamAdminLocation .durham-admin-login {
+        padding: 12px;
+    }
+
+    #durhamAdminPassword {
+        width: 100%;
+        margin-bottom: 8px;
+    }
+}
