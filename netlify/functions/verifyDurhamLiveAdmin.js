@@ -51,21 +51,8 @@ function secureCompare(a, b) {
 exports.handler = async (event) => {
 
   // ==========================================
-  // LIVE AUTHENTICATION DISABLED
-  // ==========================================
-
-  // Do not remove this safeguard until
-  // LIVE rollout verification is complete.
-
-  return reply(503, {
-    success: false,
-    enabled: false,
-    error: "Durham LIVE administrator login is not activated"
-  });
-
-  // ==========================================
-  // FUTURE LIVE AUTHENTICATION
-  // CURRENTLY UNREACHABLE
+  // LIVE AUTHENTICATION TEST
+  // STAGING BRANCH ONLY
   // ==========================================
 
   if (event.httpMethod !== "POST") {
