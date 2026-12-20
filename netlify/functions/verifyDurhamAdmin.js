@@ -75,10 +75,10 @@ exports.handler = async (event) => {
     }
 
     const password =
-      process.env.DURHAM_ADMIN_PASSWORD;
+      process.env.DURHAM_TEST_ADMIN_PASSWORD;
 
     const secret =
-      process.env.DURHAM_TOKEN_SECRET;
+      process.env.DURHAM_TEST_TOKEN_SECRET;
 
     if (!password || !secret) {
       return reply(503, {
