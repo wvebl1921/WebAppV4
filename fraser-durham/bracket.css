@@ -373,3 +373,43 @@ h1{
         margin-bottom: 8px;
     }
 }
+
+/* =====================================
+   DURHAM COMPLETE MATCH BUTTON
+   MATCH McLEAN STYLE
+   STAGING ONLY
+===================================== */
+
+.complete-match-button {
+    display: block;
+    width: calc(100% - 12px);
+    margin: 8px 6px;
+    padding: 8px 10px;
+
+    background: #176b35;
+    color: white;
+
+    border: none;
+    border-radius: 4px;
+
+    font-size: 12px;
+    font-weight: bold;
+
+    cursor: pointer;
+    text-align: center;
+}
+
+.complete-match-button:hover:not(:disabled) {
+    background: #125529;
+}
+
+.complete-match-button.confirming {
+    background: #d97706;
+    color: white;
+}
+
+.complete-match-button:disabled {
+    background: #b8b8b8;
+    color: #555;
+    cursor: not-allowed;
+}
