@@ -37,7 +37,7 @@ function reply(statusCode, data) {
 
 function verifyAdminToken(token) {
 
-  const secret = process.env.DURHAM_TOKEN_SECRET;
+  const secret = process.env.DURHAM_TEST_TOKEN_SECRET;
 
   if (!secret) {
     throw new Error(
