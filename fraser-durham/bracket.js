@@ -67,7 +67,7 @@ const PLAYERS = [
 
 ];
 const API_URL =
-"https://script.google.com/macros/s/AKfycbwoZqmSWPFsh8bdKatKtEcQeBvNugNmso7V5SDWHEJfz7kLjeLyYUU6ncdBpDL3n2ioeQ/exec";
+"https://script.google.com/macros/s/AKfycbwpVT9GNzdsjkeIZEtYVjuZkfI09pA9WBK7iRcwjxnFguwGCS5LvhmlPTf0e3uBe8zS/exec";
 
 // ============================================
 // DURHAM TEST - MATCH LOCK TRACKING
@@ -228,7 +228,7 @@ async function loginDurhamAdmin() {
     try {
 
         const response = await fetch(
-            "/.netlify/functions/verifyDurhamAdmin",
+            "/.netlify/functions/verifyDurhamLiveAdmin",
             {
                 method: "POST",
 
@@ -839,7 +839,7 @@ async function saveMatchToSheet(matchId) {
     try {
 
         const response = await fetch(
-            "/.netlify/functions/saveScoreDurhamSecure",
+            "/.netlify/functions/saveScoreDurhamLive",
             {
                 method: "POST",
                 headers: {
@@ -985,7 +985,7 @@ async function finalizeMatch(matchId) {
     try {
 
         const response = await fetch(
-            "/.netlify/functions/saveScoreDurhamSecure",
+            "/.netlify/functions/saveScoreDurhamLive",
             {
                 method: "POST",
                 headers: {
@@ -1255,7 +1255,7 @@ async function saveDurhamAdminCorrection(id) {
     try {
 
         const response = await fetch(
-            "/.netlify/functions/saveScoreDurhamSecure",
+            "/.netlify/functions/saveScoreDurhamLive",
             {
                 method: "POST",
                 headers: {
