@@ -133,22 +133,8 @@ function verifyLiveAdminToken(token) {
 exports.handler = async (event) => {
 
   // ==========================================
-  // CRITICAL SAFETY LOCK
-  // LIVE WRITES DISABLED
-  // ==========================================
-
-  // Do not remove until the LIVE rollout
-  // has passed all remaining verification.
-
-  return reply(503, {
-    success: false,
-    enabled: false,
-    error: "Durham LIVE secure saving is not activated"
-  });
-
-  // ==========================================
-  // FUTURE LIVE SAVE HANDLER
-  // CURRENTLY UNREACHABLE
+  // DURHAM LIVE SECURE SAVE HANDLER
+  // ROLLOUT BRANCH
   // ==========================================
 
   if (event.httpMethod !== "POST") {
