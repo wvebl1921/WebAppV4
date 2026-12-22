@@ -1008,7 +1008,7 @@ async function finalizeMatch(matchId) {
         }
 
         lockedMatches.add(matchId);
-
+        
         ["s1", "s2", "b1", "b2"].forEach(field => {
 
             const input = document.getElementById(
@@ -1022,6 +1022,19 @@ async function finalizeMatch(matchId) {
             ?.classList.add("match-locked");
 
         button.textContent = "Match Locked";
+
+    // Update advancing players after completion.
+calculate();
+
+// Synchronize advancement with Google Sheets.
+try {
+    await syncDurhamAdvancement();
+} catch (error) {
+    console.error(
+        "Durham completion advancement sync error:",
+        error
+    );
+}
 
         const status = document.getElementById(
             matchId + "status"
@@ -1348,6 +1361,114 @@ document.querySelectorAll(".admin-cancel-button")
         });
     });
 // ============================================
+// DURHAM LIVE - ADVANCING PLAYER NAME SYNC
+// ============================================
+
+const DURHAM_ADVANCEMENT_IDS = [
+  "q1", "q2", "q3", "q4",
+  "s1", "s2", "f1"
+];
+
+async function syncDurhamAdvancement() {
+
+  // Read the current spreadsheet values.
+  const response = await fetch(API_URL, {
+    cache: "no-store"
+  });
+
+  if (!response.ok) {
+    throw new Error("Unable to read Durham advancement");
+  }
+
+  const matches = await response.json();
+
+  if (!Array.isArray(matches)) {
+    throw new Error("Invalid Durham advancement data");
+  }
+
+  for (const id of DURHAM_ADVANCEMENT_IDS) {
+
+    const saved = matches.find(
+      match => String(match.matchId).trim() === id
+    );
+
+    if (!saved) continue;
+
+    // Never modify a locked destination match.
+    if (
+      saved.locked === true ||
+      String(saved.locked).toUpperCase() === "TRUE"
+    ) {
+      continue;
+    }
+
+    // Avoid changing an already-started match.
+    if (
+      saved.score1 !== "" && saved.score1 != null ||
+      saved.score2 !== "" && saved.score2 != null
+    ) {
+      continue;
+    }
+
+    const player1 = document.getElementById(id + "p1")
+      ?.textContent.trim() || "Winner";
+
+    const player2 = document.getElementById(id + "p2")
+      ?.textContent.trim() || "Winner";
+
+      // Never replace an established player
+// with a temporary Winner placeholder.
+
+const savedPlayer1 =
+  String(saved.player1 || "Winner").trim();
+
+const savedPlayer2 =
+  String(saved.player2 || "Winner").trim();
+
+if (
+  (player1 === "Winner" &&
+   savedPlayer1 !== "Winner") ||
+  (player2 === "Winner" &&
+   savedPlayer2 !== "Winner")
+) {
+  continue;
+}
+
+    if (
+      player1 === String(saved.player1 || "Winner").trim() &&
+      player2 === String(saved.player2 || "Winner").trim()
+    ) {
+      continue;
+    }
+
+    const saveResponse = await fetch(
+      "/.netlify/functions/saveScoreDurhamLive",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          matchId: id,
+          action: "save",
+          player1,
+          player2
+        })
+      }
+    );
+
+    const result = await saveResponse.json();
+
+    if (!saveResponse.ok || result.success !== true) {
+      throw new Error(
+        "Advancement sync failed for " + id
+      );
+    }
+  }
+}
+
+
+// ============================================
 // DURHAM TEST - CONTROLLED SCORE SAVING
 // ============================================
 
@@ -1372,10 +1493,23 @@ document.addEventListener("change", async (event) => {
     }
 
     // Update winner advancement and progress.
-    calculate();
+calculate();
 
-    // Save only the match that changed.
-    await saveMatchToSheet(matchId);
+// Save only the match that changed.
+const saved = await saveMatchToSheet(matchId);
+
+// Synchronize advancing player names only
+// after the match has saved successfully.
+if (saved === true) {
+    try {
+        await syncDurhamAdvancement();
+    } catch (error) {
+        console.error(
+            "Durham advancement sync error:",
+            error
+        );
+    }
+}
 
 });
 
