@@ -6,7 +6,11 @@ exports.handler = async () => {
     try {
 
         const APPS_SCRIPT_URL =
-            "https://script.google.com/macros/s/AKfycby-7Xh67P13byx2ULxOy8KDtulnHnMrOiqf_cIHV2dG66ATCaqfqCaPqIJlxSHnDb1ONw/exec";
+            process.env.TRINDER_LIVE_SCRIPT_URL || "";
+
+        if (!APPS_SCRIPT_URL) {
+    throw new Error("TRINDER_LIVE_SCRIPT_URL not configured");
+}
 
         const response = await fetch(APPS_SCRIPT_URL, {
             method: "GET",
