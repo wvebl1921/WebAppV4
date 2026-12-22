@@ -68,7 +68,7 @@ const PLAYERS = [
 
 ];
 const API_URL =
-"https://script.google.com/macros/s/AKfycbwpVT9GNzdsjkeIZEtYVjuZkfI09pA9WBK7iRcwjxnFguwGCS5LvhmlPTf0e3uBe8zS/exec";
+"https://script.google.com/macros/s/AKfycbwoZqmSWPFsh8bdKatKtEcQeBvNugNmso7V5SDWHEJfz7kLjeLyYUU6ncdBpDL3n2ioeQ/exec";
 
 // ============================================
 // DURHAM TEST - MATCH LOCK TRACKING
