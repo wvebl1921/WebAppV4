@@ -1,6 +1,8 @@
 // Trigger Trinder admin-lock TEST deployment #2
 
 const RACE_TO = 400;
+const TRINDER_SAVE_URL = "/.netlify/functions/saveScoreTrinderLive";
+const TRINDER_AUTH_URL = "/.netlify/functions/verifyTrinderLiveAdmin";
 const API_URL =
 "/.netlify/functions/loadScoreTrinder";
 
@@ -364,126 +366,86 @@ console.log("Loading From Sheet");
 
     setTimeout(centerBracket,50);
 }
+// Secure TEST score sync. Only server responses establish lock status.
+const trinderLocked = new Set();
+const trinderEditing = new Set();
+const trinderBusy = new Set();
+let trinderAdminToken = null;
+let trinderAdminExpires = 0;
+let trinderPendingComplete = null;
+const trinderSnapshot = new Map();
+
+function trinderFields(id) {
+    return {
+        matchId:id,
+        player1:document.getElementById(id+"p1")?.textContent.trim() || "",
+        player2:document.getElementById(id+"p2")?.textContent.trim() || "",
+        score1:document.getElementById(id+"s1")?.value ?? "",
+        score2:document.getElementById(id+"s2")?.value ?? "",
+        breaks1:document.getElementById(id+"b1")?.value ?? "",
+        breaks2:document.getElementById(id+"b2")?.value ?? ""
+    };
+}
+function trinderAdminValid() {
+    return !!trinderAdminToken && Date.now() < trinderAdminExpires;
+}
+function trinderNotice(text) {
+    const el=document.getElementById("trinderAdminMessage");
+    if(el) el.textContent=text;
+}
+async function trinderPost(payload) {
+    const response=await fetch(TRINDER_SAVE_URL,{
+        method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify(payload)
+    });
+    const result=await response.json();
+    if(!response.ok || result.success !== true) throw new Error(result.error || "Save failed");
+    return result;
+}
+function trinderRefreshControls() {
+    TRINDER_MATCH_IDS.forEach(id=>{
+        const locked=trinderLocked.has(id), editing=trinderEditing.has(id);
+        for(const suffix of ["s1","s2","b1","b2"]){
+            const el=document.getElementById(id+suffix);
+            if(el) el.disabled=locked && !editing;
+        }
+        const box=document.getElementById(id);
+        if(!box) return;
+        box.classList.toggle("complete",locked || !!getWinner(id));
+        const complete=box.querySelector(".trinder-complete");
+        const edit=box.querySelector(".trinder-edit");
+        const save=box.querySelector(".trinder-relock");
+        const cancel=box.querySelector(".trinder-cancel");
+        if(complete){complete.hidden=locked;complete.disabled=trinderBusy.has(id);}
+        if(edit) edit.hidden=!locked || editing || !trinderAdminValid();
+        if(save) save.hidden=!editing;
+        if(cancel) cancel.hidden=!editing;
+    });
+}
 async function loadSheetScores(){
-
-    console.log("Loading From Sheet");
-
-    try{
-
-        const response =
-            await fetch(API_URL);
-
-        const data =
-            await response.json();
-
+    try {
+        const response=await fetch(API_URL,{cache:"no-store"});
+        if(!response.ok) throw new Error("Load HTTP "+response.status);
+        const data=await response.json();
+        if(!Array.isArray(data)) throw new Error("Unexpected sheet response");
         data.forEach(match=>{
-
-            const s1 =
-                document.getElementById(
-                    match.matchId + "s1"
-                );
-
-            const s2 =
-                document.getElementById(
-                    match.matchId + "s2"
-                );
-
-            const b1 =
-                document.getElementById(
-                    match.matchId + "b1"
-                );
-
-            const b2 =
-                document.getElementById(
-                    match.matchId + "b2"
-                );
-
-            if(s1) s1.value = match.score1 || "";
-            if(s2) s2.value = match.score2 || "";
-
-            if(b1) b1.value = match.breaks1 || "";
-            if(b2) b2.value = match.breaks2 || "";
-
+            const id=String(match.matchId || "");
+            if(!TRINDER_MATCH_IDS.includes(id) || trinderBusy.has(id) || trinderEditing.has(id)) return;
+            const locked=match.locked===true || String(match.locked).toUpperCase()==="TRUE" ||
+                match.Locked===true || String(match.Locked).toUpperCase()==="TRUE";
+            if(locked) trinderLocked.add(id); else trinderLocked.delete(id);
+            for(const [suffix,key] of [["s1","score1"],["s2","score2"],["b1","breaks1"],["b2","breaks2"]]){
+                const el=document.getElementById(id+suffix);
+                if(el && document.activeElement!==el) el.value=match[key] ?? "";
+            }
         });
-
-        // Recalculate winners after Google Sheets loads
         calculate();
-
+        trinderRefreshControls();
         setTimeout(centerBracket,50);
-
-    }
-    catch(error){
-
-        console.error(
-            "Sheet Load Error",
-            error
-        );
-
-    }
-
+    } catch(error) {console.error("Trinder load error",error);trinderNotice("Sheet refresh failed: "+error.message);}
 }
 async function saveMatchToSheet(matchId){
-
-    console.log(
-        "Saving Match:",
-        matchId
-    );
-
-    try{
-
-        await fetch(
-            "/.netlify/functions/saveScoreTrinder",
-            {
-
-                method:"POST",
-
-                headers:{
-                    "Content-Type":"application/json"
-                },
-
-                body: JSON.stringify({
-
-    matchId: matchId,
-
-    player1:
-        document.getElementById(matchId+"p1")
-            ?.textContent.trim() || "",
-
-    player2:
-        document.getElementById(matchId+"p2")
-            ?.textContent.trim() || "",
-
-    score1:
-        document.getElementById(matchId+"s1")
-            ?.value || "",
-
-    score2:
-        document.getElementById(matchId+"s2")
-            ?.value || "",
-
-    breaks1:
-        document.getElementById(matchId+"b1")
-            ?.value || "",
-
-    breaks2:
-        document.getElementById(matchId+"b2")
-            ?.value || ""
-
-})
-
-            }
-        );
-
-    }
-    catch(error){
-
-        console.error(
-            "Save Error",
-            error
-        );
-
-    }
-
+    return trinderPost({...trinderFields(matchId),action:"save"});
 }
 setTimeout(
     centerBracket,
@@ -518,152 +480,42 @@ function getMatchPlayerNames(matchId) {
 
 }
 
-async function savePlayerNamesToSheet(matchId) {
-
-    const names = getMatchPlayerNames(matchId);
-
-    try {
-
-        const response = await fetch(
-            "/.netlify/functions/saveScoreTrinder",
-            {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    matchId: matchId,
-                    player1: names.player1,
-                    player2: names.player2
-                })
-            }
-        );
-
-        if (!response.ok) {
-            throw new Error(
-                "HTTP " + response.status
-            );
-        }
-
-        const result = await response.json();
-
-        if (result.success !== true) {
-            throw new Error(
-                result.error || "Player save failed"
-            );
-        }
-
-        console.log(
-            "Player names synchronized:",
-            matchId
-        );
-
-    } catch(error) {
-
-        console.error(
-            "Player synchronization error:",
-            matchId,
-            error
-        );
-
-    }
-
+async function savePlayerNamesToSheet(id) {
+    if(trinderLocked.has(id)) return;
+    return trinderPost({matchId:id,action:"save",...getMatchPlayerNames(id)});
 }
 /* ==========================
    EVENTS
 ========================== */
 
-document.addEventListener(
-    "change",
-    async (e) => {
-
-        if (
-            !e.target.matches(
-                "input.score, input.breaks"
-            )
-        ) {
-            return;
-        }
-
-        const id = e.target.id;
-
-        if (!/[sb][12]$/.test(id)) {
-            return;
-        }
-
-        const matchId =
-            id.replace(/[sb][12]$/, "");
-
-        if (!TRINDER_MATCH_IDS.includes(matchId)) {
-            return;
-        }
-
-        console.log(
-            "CHANGE EVENT FIRED:",
-            matchId
-        );
-
-        // Remember player names before recalculation
-
-        const previousNames = {};
-
-        TRINDER_MATCH_IDS.forEach(id => {
-            previousNames[id] =
-                getMatchPlayerNames(id);
-        });
-
-        // Recalculate winner advancement
-
+// Save only after a field change, never while a match is locked or being corrected.
+document.addEventListener("change",async e=>{
+    if(!e.target.matches("input.score, input.breaks")) return;
+    const id=e.target.id.replace(/[sb][12]$/,"");
+    if(!TRINDER_MATCH_IDS.includes(id) || trinderLocked.has(id) || trinderEditing.has(id)) return;
+    const previous={};
+    TRINDER_MATCH_IDS.forEach(mid=>previous[mid]=getMatchPlayerNames(mid));
+    trinderBusy.add(id);
+    try {
+        await saveMatchToSheet(id);
         calculate();
-
-        // Save the match that was edited
-
-        await saveMatchToSheet(matchId);
-
-        // Update only advancing matches
-        // whose player names have changed
-
-        for (const id of TRINDER_MATCH_IDS) {
-
-            if (id.startsWith("m")) {
-                continue;
+        for(const mid of TRINDER_MATCH_IDS){
+            if(mid.startsWith("m") || trinderLocked.has(mid)) continue;
+            const before=previous[mid],after=getMatchPlayerNames(mid);
+            if(before.player1!==after.player1 || before.player2!==after.player2){
+                await savePlayerNamesToSheet(mid);
             }
-
-            const before = previousNames[id];
-            const after = getMatchPlayerNames(id);
-
-            if (
-                before.player1 !== after.player1 ||
-                before.player2 !== after.player2
-            ) {
-
-                await savePlayerNamesToSheet(id);
-
-            }
-
         }
-
-        setTimeout(centerBracket, 50);
-
-    }
-);
-setInterval(
-    loadSheetScores,
-    15000
-);
-window.addEventListener(
-    "load",
-    async()=>{
-        loadScores();
-        calculate();
-
+        saveScores();
+    } catch(error){
+        trinderNotice("Save failed for "+id+": "+error.message);
         await loadSheetScores();
-
-        calculate();
-        setTimeout(centerBracket,50);
-    }
-);
-
+    } finally {trinderBusy.delete(id);trinderRefreshControls();setTimeout(centerBracket,50);}
+});
+setInterval(()=>{if(!trinderBusy.size && !trinderEditing.size) loadSheetScores();},15000);
+window.addEventListener("load",async()=>{
+    loadScores();calculate();await loadSheetScores();setTimeout(centerBracket,50);
+});
 function centerMatch(topId,bottomId,targetId){
 
     const top = document.getElementById(topId);
@@ -760,3 +612,112 @@ window.addEventListener("load", ()=>{
     setTimeout(startTrinderAtRound1, 300);
 
 });
+// ================================================
+// TRINDER TEST: match completion and admin controls
+// ================================================
+(function setupTrinderAdmin(){
+    const location=document.getElementById("trinderAdminLocation");
+    if(!location) {console.error("Missing trinderAdminLocation");return;}
+    location.innerHTML=`<div class="trinder-admin-panel" style="margin:12px 0;padding:10px;border:1px solid #999;border-radius:8px">
+        <label for="trinderAdminPassword">Administrator:</label>
+        <input type="password" id="trinderAdminPassword" autocomplete="off" placeholder="Password">
+        <button type="button" id="trinderAdminLogin">Admin Login</button>
+        <button type="button" id="trinderAdminLogout" hidden>Logout</button>
+        <div id="trinderAdminMessage" role="status" aria-live="polite"></div>
+    </div>`;
+    document.getElementById("trinderAdminLogin").addEventListener("click",async()=>{
+        const input=document.getElementById("trinderAdminPassword");
+        try {
+            const response=await fetch(TRINDER_AUTH_URL,{
+                method:"POST",headers:{"Content-Type":"application/json"},
+                body:JSON.stringify({password:input.value})
+            });
+            const result=await response.json();
+            if(!response.ok || !result.success || !result.token) throw new Error(result.error || "Login failed");
+            trinderAdminToken=result.token;
+            trinderAdminExpires=Date.now()+Math.min(Number(result.expiresIn)||600,600)*1000;
+            trinderNotice("Administrator authorized for 10 minutes");
+        } catch(error){trinderAdminToken=null;trinderAdminExpires=0;trinderNotice(error.message);}
+        finally {input.value="";trinderRefreshControls();}
+    });
+    document.getElementById("trinderAdminLogout").addEventListener("click",()=>{
+        trinderAdminToken=null;trinderAdminExpires=0;trinderNotice("Logged out");trinderRefreshControls();
+    });
+    TRINDER_MATCH_IDS.forEach(id=>{
+        const box=document.getElementById(id);
+        if(!box) return;
+        const controls=document.createElement("div");
+        controls.className="trinder-match-controls";
+        controls.style.cssText="display:flex;flex-wrap:wrap;gap:5px;margin:6px 0";
+        controls.innerHTML=`<button type="button" class="trinder-complete">Complete Match</button>
+            <button type="button" class="trinder-edit" hidden>Edit Locked Match</button>
+            <button type="button" class="trinder-relock" hidden>Save &amp; Relock</button>
+            <button type="button" class="trinder-cancel" hidden>Cancel</button>`;
+        box.appendChild(controls);
+        controls.querySelector(".trinder-complete").addEventListener("click",async()=>{
+            if(trinderBusy.has(id)||trinderLocked.has(id)) return;
+            const fields=trinderFields(id);
+            const s1=Number(fields.score1),s2=Number(fields.score2);
+            if(!fields.player1 || !fields.player2 || ["Winner","TBD"].includes(fields.player1) || ["Winner","TBD"].includes(fields.player2) ||
+                fields.score1==="" || fields.score2==="" || !Number.isFinite(s1) || !Number.isFinite(s2) ||
+                !((s1>=RACE_TO && s1>s2)||(s2>=RACE_TO && s2>s1))){
+                trinderNotice("A valid winning score is required for "+id);return;
+            }
+            if(trinderPendingComplete!==id){
+                trinderPendingComplete=id;
+                trinderNotice("Confirm "+id+" by pressing Complete Match again.");
+                setTimeout(()=>{if(trinderPendingComplete===id)trinderPendingComplete=null;},10000);
+                return;
+            }
+            trinderPendingComplete=null;
+            trinderBusy.add(id);trinderRefreshControls();
+            try{
+                const result=await trinderPost({...fields,action:"finalize"});
+                if(result.locked!==true) throw new Error("Server did not confirm lock");
+                trinderLocked.add(id);calculate();saveScores();
+                trinderNotice(id+" completed and locked");
+            }catch(error){trinderNotice("Completion failed: "+error.message);}
+            finally{trinderBusy.delete(id);trinderRefreshControls();}
+        });
+        controls.querySelector(".trinder-edit").addEventListener("click",()=>{
+            if(!trinderAdminValid() || !trinderLocked.has(id)) {trinderNotice("Admin login required");return;}
+            trinderSnapshot.set(id,trinderFields(id));trinderEditing.add(id);
+            trinderRefreshControls();trinderNotice("Editing "+id+" (winner cannot change)");
+        });
+        controls.querySelector(".trinder-cancel").addEventListener("click",()=>{
+            const old=trinderSnapshot.get(id);
+            if(old) for(const [suffix,key] of [["s1","score1"],["s2","score2"],["b1","breaks1"],["b2","breaks2"]])
+                document.getElementById(id+suffix).value=old[key];
+            trinderEditing.delete(id);trinderSnapshot.delete(id);trinderRefreshControls();
+        });
+        controls.querySelector(".trinder-relock").addEventListener("click",async()=>{
+            if(!trinderAdminValid()){trinderNotice("Admin session expired. Login again.");return;}
+            const old=trinderSnapshot.get(id),now=trinderFields(id);
+            if(!old) return;
+            const oldWinner=Number(old.score1)>Number(old.score2)?1:2;
+            const newWinner=Number(now.score1)>Number(now.score2)?1:2;
+            if(oldWinner!==newWinner || now.player1!==old.player1 || now.player2!==old.player2 ||
+                !((Number(now.score1)>=RACE_TO && Number(now.score1)>Number(now.score2)) ||
+                  (Number(now.score2)>=RACE_TO && Number(now.score2)>Number(now.score1)))){
+                trinderNotice("Correction must retain players and winner");return;
+            }
+            if(!window.confirm("Save correction and relock "+id+"?"))return;
+            trinderBusy.add(id);trinderRefreshControls();
+            try {
+                const result=await trinderPost({...now,action:"adminCorrect",adminToken:trinderAdminToken});
+                if(result.locked!==true) throw new Error("Server did not confirm relock");
+                trinderEditing.delete(id);trinderSnapshot.delete(id);
+                calculate();saveScores();trinderNotice(id+" saved and relocked");
+            }catch(error){trinderNotice("Correction failed: "+error.message);}
+            finally{trinderBusy.delete(id);trinderRefreshControls();}
+        });
+    });
+    setInterval(()=>{
+        const valid=trinderAdminValid();
+        document.getElementById("trinderAdminLogout").hidden=!valid;
+        document.getElementById("trinderAdminLogin").hidden=valid;
+        document.getElementById("trinderAdminPassword").hidden=valid;
+        trinderRefreshControls();
+    },1000);
+    trinderRefreshControls();
+})();
