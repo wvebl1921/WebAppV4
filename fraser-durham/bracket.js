@@ -1,3 +1,4 @@
+// Advancement Fix
 const PLAYERS = [
 
 {
@@ -1008,7 +1009,7 @@ async function finalizeMatch(matchId) {
         }
 
         lockedMatches.add(matchId);
-
+        
         ["s1", "s2", "b1", "b2"].forEach(field => {
 
             const input = document.getElementById(
@@ -1022,6 +1023,19 @@ async function finalizeMatch(matchId) {
             ?.classList.add("match-locked");
 
         button.textContent = "Match Locked";
+
+    // Update advancing players after completion.
+calculate();
+
+// Synchronize advancement with Google Sheets.
+try {
+    await syncDurhamAdvancement(matchId);
+} catch (error) {
+    console.error(
+        "Durham completion advancement sync error:",
+        error
+    );
+}
 
         const status = document.getElementById(
             matchId + "status"
@@ -1347,6 +1361,219 @@ document.querySelectorAll(".admin-cancel-button")
             cancelDurhamAdminEdit();
         });
     });
+
+// ============================================
+// DURHAM LIVE - SECURE WINNER ADVANCEMENT
+// ============================================
+
+// Each completed match advances to one position
+// in the following round.
+
+function getDurhamDestination(matchId) {
+
+    const round = matchId.charAt(0);
+    const number = Number(matchId.slice(1));
+
+    if (!Number.isInteger(number) || number < 1) {
+        return null;
+    }
+
+    let nextId = null;
+
+    if (round === "m" && number <= 8) {
+        nextId = "q" + Math.ceil(number / 2);
+    } else if (round === "q" && number <= 4) {
+        nextId = "s" + Math.ceil(number / 2);
+    } else if (round === "s" && number <= 2) {
+        nextId = "f1";
+    } else {
+        return null;
+    }
+
+    return {
+        matchId: nextId,
+        field: number % 2 === 1
+            ? "player1"
+            : "player2"
+    };
+}
+
+// ============================================
+// SYNCHRONIZE ONE COMPLETED MATCH
+// ============================================
+
+async function syncDurhamAdvancement(sourceMatchId) {
+
+    const destination =
+        getDurhamDestination(sourceMatchId);
+
+    if (!destination) return false;
+
+    // Always read the latest saved match data.
+
+    const response = await fetch(API_URL, {
+        cache: "no-store"
+    });
+
+    if (!response.ok) {
+        throw new Error(
+            "Unable to load Durham match data"
+        );
+    }
+
+    const matches = await response.json();
+
+    if (!Array.isArray(matches)) {
+        throw new Error(
+            "Invalid Durham match data"
+        );
+    }
+
+    const source = matches.find(
+        match =>
+            String(match.matchId).trim() ===
+            sourceMatchId
+    );
+
+    const target = matches.find(
+        match =>
+            String(match.matchId).trim() ===
+            destination.matchId
+    );
+
+    if (!source || !target) {
+        throw new Error(
+            "Advancement match not found"
+        );
+    }
+
+    // Only advance a completed, locked match.
+
+    const sourceLocked =
+        source.locked === true ||
+        String(source.locked).toUpperCase() === "TRUE";
+
+    if (!sourceLocked) {
+        return false;
+    }
+
+    // Never change a locked destination.
+
+    const targetLocked =
+        target.locked === true ||
+        String(target.locked).toUpperCase() === "TRUE";
+
+    if (targetLocked) {
+        return false;
+    }
+
+    // Do not alter a destination match
+    // that already has scores.
+
+    const hasScore = value =>
+        value !== "" &&
+        value !== null &&
+        value !== undefined;
+
+    if (
+        hasScore(target.score1) ||
+        hasScore(target.score2)
+    ) {
+        return false;
+    }
+
+    const score1 = Number(source.score1);
+    const score2 = Number(source.score2);
+
+    let winner = null;
+
+    if (
+        score1 >= 500 &&
+        score1 > score2
+    ) {
+        winner = String(source.player1 || "").trim();
+    } else if (
+        score2 >= 500 &&
+        score2 > score1
+    ) {
+        winner = String(source.player2 || "").trim();
+    }
+
+    if (
+        !winner ||
+        winner === "Winner" ||
+        winner === "BYE"
+    ) {
+        throw new Error(
+            "No valid completed winner"
+        );
+    }
+
+    const currentName = String(
+        target[destination.field] || "Winner"
+    ).trim();
+
+    // Already synchronized.
+
+    if (currentName === winner) {
+        return true;
+    }
+
+    // Never overwrite another established player.
+
+    if (
+        currentName !== "Winner" &&
+        currentName !== ""
+    ) {
+        throw new Error(
+            "Destination already contains another player"
+        );
+    }
+
+    // Update only the affected player position.
+    // Existing scores, breaks and other player
+    // names are preserved by the secure backend.
+
+    const payload = {
+        matchId: destination.matchId,
+        action: "save"
+    };
+
+    payload[destination.field] = winner;
+
+    const saveResponse = await fetch(
+        "/.netlify/functions/saveScoreDurhamLive",
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(payload)
+        }
+    );
+
+    const result = await saveResponse.json();
+
+    if (
+        !saveResponse.ok ||
+        result.success !== true
+    ) {
+        throw new Error(
+            result.error ||
+            "Durham advancement save failed"
+        );
+    }
+
+    console.log(
+        "Durham advancement saved:",
+        sourceMatchId,
+        destination.matchId,
+        winner
+    );
+
+    return true;
+}
+
 // ============================================
 // DURHAM TEST - CONTROLLED SCORE SAVING
 // ============================================
@@ -1372,10 +1599,23 @@ document.addEventListener("change", async (event) => {
     }
 
     // Update winner advancement and progress.
-    calculate();
+calculate();
 
-    // Save only the match that changed.
-    await saveMatchToSheet(matchId);
+// Save only the match that changed.
+const saved = await saveMatchToSheet(matchId);
+
+// Synchronize advancing player names only
+// after the match has saved successfully.
+if (saved === true) {
+    try {
+        await syncDurhamAdvancement(matchId);
+    } catch (error) {
+        console.error(
+            "Durham advancement sync error:",
+            error
+        );
+    }
+}
 
 });
 
