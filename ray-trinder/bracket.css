@@ -301,3 +301,105 @@ margin-left:0;
 .match.complete {
     border: 2px solid #28a745;
 }
+
+/* =========================================================
+   TRINDER ADMIN-LOCK TEST CONTROLS
+   Scoped styles: existing bracket positioning stays intact.
+   ========================================================= */
+#trinderAdminLocation {
+    display:flex;
+    justify-content:center;
+    margin:12px auto 18px;
+    padding:0 8px;
+}
+#trinderAdminLocation .trinder-admin-panel {
+    box-sizing:border-box;
+    width:100%;
+    max-width:475px;
+    padding:14px 18px !important;
+    background:#eef4ff;
+    border:1px solid #a9c1df !important;
+    border-radius:8px !important;
+    text-align:center;
+    color:#003366;
+    font-size:13px;
+}
+#trinderAdminLocation label {
+    display:inline-block;
+    margin:0 6px 6px 0;
+    font-weight:bold;
+}
+#trinderAdminPassword {
+    width:180px;
+    max-width:100%;
+    box-sizing:border-box;
+    padding:9px;
+    border:1px solid #a9b7c8;
+    border-radius:5px;
+    font-size:14px;
+}
+#trinderAdminLogin, #trinderAdminLogout {
+    padding:9px 13px;
+    margin:4px;
+    border:0;
+    border-radius:5px;
+    background:#2859a3;
+    color:white;
+    font-size:13px;
+    font-weight:bold;
+    cursor:pointer;
+    min-height:38px;
+}
+#trinderAdminLogin:hover, #trinderAdminLogout:hover { background:#19457f; }
+#trinderAdminMessage {
+    margin-top:8px;
+    font-size:12px;
+    line-height:1.4;
+    color:#003366;
+    overflow-wrap:anywhere;
+}
+.trinder-match-controls {
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    padding:7px 6px 8px;
+    margin:0 !important;
+    box-sizing:border-box;
+}
+.trinder-match-controls button {
+    flex:1 1 100%;
+    box-sizing:border-box;
+    min-height:34px;
+    margin:0;
+    padding:8px 6px;
+    border:0;
+    border-radius:5px;
+    color:white;
+    font-family:inherit;
+    font-size:12px;
+    font-weight:700;
+    line-height:1.25;
+    text-align:center;
+    cursor:pointer;
+    touch-action:manipulation;
+}
+.trinder-match-controls .trinder-complete,
+.trinder-match-controls .trinder-relock {background:#176b35;}
+.trinder-match-controls .trinder-edit {background:#2859a3;}
+.trinder-match-controls .trinder-cancel {background:#666;}
+.trinder-match-controls button:hover:not(:disabled) {filter:brightness(.9);}
+.trinder-match-controls button:disabled {background:#b8b8b8;color:#444;cursor:not-allowed;}
+/* hidden must override flex display on mobile and desktop */
+#trinderAdminLocation [hidden],
+.trinder-match-controls [hidden] {display:none !important;}
+.match input:disabled {background:#f0f3f6;color:#444;opacity:1;}
+#trinderAdminLocation button:focus-visible,
+.trinder-match-controls button:focus-visible,
+#trinderAdminPassword:focus-visible {outline:3px solid #f2b544;outline-offset:2px;}
+@media (max-width:480px) {
+    #trinderAdminLocation .trinder-admin-panel {padding:12px !important;}
+    #trinderAdminLocation label {display:block;}
+    #trinderAdminPassword {width:100%;margin:0 0 6px;}
+    #trinderAdminLogin, #trinderAdminLogout {width:100%;margin:3px 0;}
+    .trinder-match-controls button {min-height:40px;font-size:12px;}
+}
