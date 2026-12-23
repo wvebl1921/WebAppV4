@@ -70,11 +70,11 @@ h1{
     gap:4px;
     justify-content:flex-start;
     align-items:flex-start;
-    width:max-content;             /* always as wide as all rounds together */
-    min-width:max-content;
-    margin-left:0;
+    width:max-content;
+    min-width:max-content;        /* always as wide as all rounds together */
+    margin-left:auto;
+    margin-right:auto;
 }
-
 .round{
     display:flex;
     flex-direction:column;
