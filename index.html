@@ -27,19 +27,86 @@
 <script>
 (function () {
 
-    // Automatic WVEBL holiday logo selection
-    // Christmas: December 1 through December 26
+    // WVEBL Mobile automatic seasonal logos
+    //
+    // Christmas: December 1-26
+    // New Year's: December 31-January 2
+    // Easter: Palm Sunday through Easter Monday
+    // Otherwise: Original WVEBL logo
 
     const today = new Date();
+
+    const year = today.getFullYear();
     const month = today.getMonth() + 1;
     const day = today.getDate();
 
-    const isChristmas =
-        month === 12 && day >= 1 && day <= 26;
+    // Calculate Easter Sunday for any given year
+    function getEasterSunday(y) {
 
-    const logo = isChristmas
-        ? "icons/christmas-512.png"
-        : "icons/logo.png";
+        const a = y % 19;
+        const b = Math.floor(y / 100);
+        const c = y % 100;
+        const d = Math.floor(b / 4);
+        const e = b % 4;
+        const f = Math.floor((b + 8) / 25);
+        const g = Math.floor((b - f + 1) / 3);
+        const h = (19 * a + b - d - g + 15) % 30;
+        const i = Math.floor(c / 4);
+        const k = c % 4;
+        const l = (32 + 2 * e + 2 * i - h - k) % 7;
+        const m = Math.floor((a + 11 * h + 22 * l) / 451);
+
+        const easterMonth =
+            Math.floor((h + l - 7 * m + 114) / 31);
+
+        const easterDay =
+            ((h + l - 7 * m + 114) % 31) + 1;
+
+        return new Date(y, easterMonth - 1, easterDay);
+    }
+
+    const easter = getEasterSunday(year);
+
+    // Palm Sunday: 7 days before Easter
+    const easterStart = new Date(easter);
+    easterStart.setDate(easter.getDate() - 7);
+
+    // Easter Monday: 1 day after Easter
+    const easterEnd = new Date(easter);
+    easterEnd.setDate(easter.getDate() + 1);
+
+    // Compare calendar dates, not times
+    const todayDate = new Date(year, month - 1, day);
+
+    const isEaster =
+        todayDate >= easterStart &&
+        todayDate <= easterEnd;
+
+    const isNewYears =
+        (month === 12 && day === 31) ||
+        (month === 1 && day <= 2);
+
+    const isChristmas =
+        month === 12 &&
+        day >= 1 &&
+        day <= 26;
+
+    // Select appropriate logo
+    let logo = "icons/logo.png";
+
+    if (isNewYears) {
+
+        logo = "icons/newyear-512.png";
+
+    } else if (isChristmas) {
+
+        logo = "icons/christmas-512.png";
+
+    } else if (isEaster) {
+
+        logo = "icons/easter-512.png";
+
+    }
 
     // Update browser favicon
     document.getElementById("favicon").href = logo;
@@ -47,9 +114,11 @@
     // Update Apple touch icon reference
     document.getElementById("appleIcon").href = logo;
 
-    // Update homepage logo after page loads
+    // Update homepage logo
     document.addEventListener("DOMContentLoaded", function () {
+
         document.getElementById("homeLogo").src = logo;
+
     });
 
 })();
