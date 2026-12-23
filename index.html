@@ -12,11 +12,48 @@
 
 <link rel="manifest" href="manifest.json">
 
-<link rel="apple-touch-icon"
-      href="icons/christmas-512.png">
+<link id="appleIcon"
+      rel="apple-touch-icon"
+      href="icons/logo.png">
+
+<link id="favicon"
+      rel="icon"
+      type="image/png"
+      href="icons/logo.png">
 
 <meta name="theme-color"
       content="#0a5c36">
+
+<script>
+(function () {
+
+    // Automatic WVEBL holiday logo selection
+    // Christmas: December 1 through December 26
+
+    const today = new Date();
+    const month = today.getMonth() + 1;
+    const day = today.getDate();
+
+    const isChristmas =
+        month === 12 && day >= 1 && day <= 26;
+
+    const logo = isChristmas
+        ? "icons/christmas-512.png"
+        : "icons/logo.png";
+
+    // Update browser favicon
+    document.getElementById("favicon").href = logo;
+
+    // Update Apple touch icon reference
+    document.getElementById("appleIcon").href = logo;
+
+    // Update homepage logo after page loads
+    document.addEventListener("DOMContentLoaded", function () {
+        document.getElementById("homeLogo").src = logo;
+    });
+
+})();
+</script>
 
 </head>
 
@@ -24,7 +61,8 @@
 
 <div style="text-align:center;padding:30px 10px;">
 
-    <img src="icons/christmas-512.png"
+    <img id="homeLogo"
+         src="icons/logo.png"
          alt="WVEBL Logo"
          style="width:140px;height:auto;">
 
