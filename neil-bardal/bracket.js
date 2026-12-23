@@ -1,4 +1,3 @@
-// Triger deploy
 // ============================================
 // NEIL BARDAL TEST - ADMIN LOCK ROLLOUT
 // Race to 400 - 31 Matches
@@ -1772,39 +1771,6 @@ async function saveAdvancementNames(id, version) {
       error
     );
     throw error;
-  }
-}
-
-    // Wait for existing requests to this match.
-    await waitForMatchRequests(id);
-
-    if (
-      nameVersions.get(id) !== version ||
-      lockedMatches.has(id) ||
-      finalizingMatches.has(id) ||
-      adminEditingMatch
-    ) return;
-
-    const result = await postJson(
-      SAVE_URL,
-      {
-        matchId: id,
-        action: "save",
-        ...names
-      }
-    );
-
-    if (result.success === true) {
-      latestSavedNames.set(id, signature);
-    }
-
-  } catch (error) {
-
-    console.error(
-      "Bardal advancement save failed:",
-      id,
-      error
-    );
   }
 }
 
