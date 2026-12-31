@@ -388,7 +388,11 @@ margin-left:0;
 .trinder-match-controls .trinder-edit {background:#2859a3;}
 .trinder-match-controls .trinder-cancel {background:#666;}
 .trinder-match-controls button:hover:not(:disabled) {filter:brightness(.9);}
-.trinder-match-controls button:disabled {background:#b8b8b8;color:#444;cursor:not-allowed;}
+.trinder-match-controls button:disabled {
+    background: #b8b8b8 !important;
+    color: #444;
+    cursor: not-allowed;
+}
 /* hidden must override flex display on mobile and desktop */
 #trinderAdminLocation [hidden],
 .trinder-match-controls [hidden] {display:none !important;}
