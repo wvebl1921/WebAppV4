@@ -528,7 +528,7 @@ function trinderRefreshControls() {
             lockedLabel.textContent = "MATCH LOCKED";
 
             lockedLabel.style.cssText =
-                "background:#176b35;" +
+                "background:#777;" +
                 "color:white;" +
                 "text-align:center;" +
                 "font-size:12px;" +
