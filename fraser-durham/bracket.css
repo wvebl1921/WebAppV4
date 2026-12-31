@@ -305,66 +305,79 @@ h1{
 
 /* =====================================
    DURHAM ADMIN LOGIN
-   McLEAN MATCHING STYLE
-   STAGING ONLY
+   MATCHING McLEAN STYLE
 ===================================== */
 
 #durhamAdminLocation {
     display: flex;
     justify-content: center;
-    margin: 10px auto 20px;
+    margin: 8px auto 14px;
 }
 
-#durhamAdminLocation .durham-admin-login {
+#durhamAdminPanel {
     box-sizing: border-box;
     width: 100%;
-    max-width: 475px;
-    padding: 14px 18px;
-    background: #eef4ff;
-    border: 1px solid #a9c1df;
-    border-radius: 7px;
+    max-width: 520px;
+    padding: 10px;
+    border: 1px solid #9fb6cf;
+    border-radius: 8px;
+    background: #eef5ff;
+    color: #17324d;
+    font-size: 13px;
     text-align: center;
 }
 
-#durhamAdminPassword {
-    width: 190px;
-    max-width: 100%;
-    box-sizing: border-box;
-    padding: 8px;
-    border: 1px solid #aaa;
-    border-radius: 3px;
-    font-size: 13px;
+#durhamAdminPanel label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 5px;
 }
 
-#durhamAdminLoginButton,
-#durhamAdminLogoutButton {
-    padding: 8px 12px;
-    background: #2859a3;
+#durhamAdminPanel input {
+    box-sizing: border-box;
+    max-width: 100%;
+    width: 210px;
+    padding: 7px;
+    margin: 3px;
+}
+
+#durhamAdminPanel button {
+    padding: 7px 10px;
+    margin: 3px;
+    border: 0;
+    border-radius: 5px;
+    background: #2459a6;
     color: white;
-    border: none;
-    border-radius: 4px;
-    font-size: 13px;
     font-weight: bold;
     cursor: pointer;
 }
 
-#durhamAdminLoginButton:hover,
-#durhamAdminLogoutButton:hover {
-    background: #19457f;
-}
-
-#durhamAdminMessage {
-    margin-top: 8px;
-    font-size: 12px;
-    color: #003366;
-}
-
-#durhamAdminLocation button[hidden] {
+#durhamAdminPanel [hidden] {
     display: none;
 }
 
+#durhamAdminMessage {
+    min-height: 16px;
+    margin: 5px 0;
+    font-size: 12px;
+}
+
+#durhamAdminPanel button:focus-visible,
+#durhamAdminPassword:focus-visible {
+    outline: 3px solid #ffcc00;
+    outline-offset: 2px;
+}
+
+@media (prefers-color-scheme: dark) {
+    #durhamAdminPanel {
+        background: #1e3045;
+        color: #f3f6fb;
+        border-color: #7794b5;
+    }
+}
+
 @media (max-width: 480px) {
-    #durhamAdminLocation .durham-admin-login {
+    #durhamAdminPanel {
         padding: 12px;
     }
 
