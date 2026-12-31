@@ -787,13 +787,48 @@ window.addEventListener("load", ()=>{
 (function setupTrinderAdmin(){
     const location=document.getElementById("trinderAdminLocation");
     if(!location) {console.error("Missing trinderAdminLocation");return;}
-    location.innerHTML=`<div class="trinder-admin-panel" style="margin:12px 0;padding:10px;border:1px solid #999;border-radius:8px">
-        <label for="trinderAdminPassword">Administrator:</label>
-        <input type="password" id="trinderAdminPassword" autocomplete="off" placeholder="Password">
-        <button type="button" id="trinderAdminLogin">Admin Login</button>
-        <button type="button" id="trinderAdminLogout" hidden>Logout</button>
-        <div id="trinderAdminMessage" role="status" aria-live="polite"></div>
-    </div>`;
+    location.innerHTML = `
+        <section
+            class="trinder-admin-panel"
+            aria-label="Trinder LIVE administrator controls">
+
+            <div class="trinder-admin-login">
+
+                <label for="trinderAdminPassword">
+                    Administrator Login
+                </label>
+
+                <input
+                    type="password"
+                    id="trinderAdminPassword"
+                    autocomplete="current-password"
+                    placeholder="Administrator password"
+                >
+
+                <button
+                    type="button"
+                    id="trinderAdminLogin">
+                    Admin Login
+                </button>
+
+                <button
+                    type="button"
+                    id="trinderAdminLogout"
+                    hidden>
+                    Log Out
+                </button>
+
+                <div
+                    id="trinderAdminMessage"
+                    role="status"
+                    aria-live="polite">
+                    Locked matches can be corrected after login.
+                </div>
+
+            </div>
+
+        </section>
+    `;
     document.getElementById("trinderAdminLogin").addEventListener("click",async()=>{
         const input=document.getElementById("trinderAdminPassword");
         try {
