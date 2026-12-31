@@ -303,60 +303,60 @@ margin-left:0;
 }
 
 /* =========================================================
-   TRINDER ADMIN-LOCK TEST CONTROLS
-   Scoped styles: existing bracket positioning stays intact.
+   TRINDER ADMIN LOGIN
+   MATCHING McLEAN AND DURHAM
    ========================================================= */
+
 #trinderAdminLocation {
-    display:flex;
-    justify-content:center;
-    margin:12px auto 18px;
-    padding:0 8px;
+    display: flex;
+    justify-content: center;
+    margin: 8px auto 14px;
+    padding: 0 8px;
 }
+
 #trinderAdminLocation .trinder-admin-panel {
-    box-sizing:border-box;
-    width:100%;
-    max-width:475px;
-    padding:14px 18px !important;
-    background:#eef4ff;
-    border:1px solid #a9c1df !important;
-    border-radius:8px !important;
-    text-align:center;
-    color:#003366;
-    font-size:13px;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 520px;
+    padding: 10px;
+    background: #eef5ff;
+    border: 1px solid #9fb6cf;
+    border-radius: 8px;
+    text-align: center;
+    color: #17324d;
+    font-size: 13px;
 }
+
 #trinderAdminLocation label {
-    display:inline-block;
-    margin:0 6px 6px 0;
-    font-weight:bold;
+    display: block;
+    font-weight: bold;
+    margin-bottom: 5px;
 }
+
 #trinderAdminPassword {
-    width:180px;
-    max-width:100%;
-    box-sizing:border-box;
-    padding:9px;
-    border:1px solid #a9b7c8;
-    border-radius:5px;
-    font-size:14px;
+    box-sizing: border-box;
+    max-width: 100%;
+    width: 210px;
+    padding: 7px;
+    margin: 3px;
 }
-#trinderAdminLogin, #trinderAdminLogout {
-    padding:9px 13px;
-    margin:4px;
-    border:0;
-    border-radius:5px;
-    background:#2859a3;
-    color:white;
-    font-size:13px;
-    font-weight:bold;
-    cursor:pointer;
-    min-height:38px;
+
+#trinderAdminLogin,
+#trinderAdminLogout {
+    padding: 7px 10px;
+    margin: 3px;
+    border: 0;
+    border-radius: 5px;
+    background: #2459a6;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
 }
-#trinderAdminLogin:hover, #trinderAdminLogout:hover { background:#19457f; }
+
 #trinderAdminMessage {
-    margin-top:8px;
-    font-size:12px;
-    line-height:1.4;
-    color:#003366;
-    overflow-wrap:anywhere;
+    min-height: 16px;
+    margin: 5px 0;
+    font-size: 12px;
 }
 .trinder-match-controls {
     display:flex;
@@ -388,7 +388,11 @@ margin-left:0;
 .trinder-match-controls .trinder-edit {background:#2859a3;}
 .trinder-match-controls .trinder-cancel {background:#666;}
 .trinder-match-controls button:hover:not(:disabled) {filter:brightness(.9);}
-.trinder-match-controls button:disabled {background:#b8b8b8;color:#444;cursor:not-allowed;}
+.trinder-match-controls button:disabled {
+    background: #b8b8b8 !important;
+    color: #444;
+    cursor: not-allowed;
+}
 /* hidden must override flex display on mobile and desktop */
 #trinderAdminLocation [hidden],
 .trinder-match-controls [hidden] {display:none !important;}

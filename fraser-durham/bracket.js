@@ -89,20 +89,31 @@ let adminSaving = false;
 let adminOriginalValues = null;
 
 // ============================================
-// DURHAM TEST - ADMIN LOGIN INTERFACE
+// DURHAM LIVE - ADMIN LOGIN INTERFACE
 // ============================================
 
-const adminPanel = document.createElement("div");
+const adminPanel = document.createElement("section");
 
 adminPanel.id = "durhamAdminPanel";
 
+adminPanel.setAttribute(
+    "aria-label",
+    "Durham LIVE administrator controls"
+);
+
 adminPanel.innerHTML = `
+
     <div class="durham-admin-login">
+
+        <label for="durhamAdminPassword">
+            Administrator Login
+        </label>
+
         <input
             type="password"
             id="durhamAdminPassword"
-            placeholder="Administrator Password"
-            autocomplete="off"
+            placeholder="Administrator password"
+            autocomplete="current-password"
         >
 
         <button
@@ -117,13 +128,17 @@ adminPanel.innerHTML = `
             id="durhamAdminLogoutButton"
             hidden
         >
-            Logout
+            Log Out
         </button>
 
         <div
             id="durhamAdminMessage"
+            role="status"
             aria-live="polite"
-        ></div>
+        >
+            Locked matches can be corrected after login.
+        </div>
+
     </div>
 `;
 
