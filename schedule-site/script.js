@@ -137,8 +137,11 @@ weeks.forEach((rows,week) => {
         previousRound = round;
     }
 
-        const heading = document.createElement("h2");
-        heading.textContent = `Week ${week}`;
+    // Create the section for this week's matches
+    const section = document.createElement("section");
+
+    const heading = document.createElement("h2");
+    heading.textContent = `Week ${week}`;
 
         const table = document.createElement("table");
 
