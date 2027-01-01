@@ -267,3 +267,28 @@ body{
     #scheduleTitle {
         display: none;
 }
+
+/* ROUND HEADINGS */
+
+#schedule .round-heading{
+    background:#0a5c36;
+    color:white;
+    font-size:17px;
+    font-weight:bold;
+    text-align:center;
+    padding:10px;
+    margin:24px 0 12px;
+    border-radius:4px;
+}
+
+/* Mobile */
+
+@media(max-width:600px){
+
+    #schedule .round-heading{
+        font-size:15px;
+        padding:8px;
+        margin:18px 0 10px;
+    }
+
+}
