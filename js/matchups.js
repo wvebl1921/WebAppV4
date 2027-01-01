@@ -86,20 +86,20 @@ function isUpcomingMatch(game) {
 
 function normalizeTeam(team){
 
-    return team
-        .replace("WSO 1","WSO #1")
-        .replace("WSO 2","WSO #2")
-        .replace("Assiniboia 1","Assiniboia #1")
-        .replace("Assiniboia 2","Assiniboia #2")
-        .replace("Norwood 1","Norwood #1")
-        .replace("Norwood 2","Norwood #2")
-        .replace("Norwood 3","Norwood #3")
-        .replace("Norwood 4","Norwood #4")
-        .replace("Elmwood 1","Elmwood #1")
-        .replace("St James 1","St James #1");
+    return String(team || "")
+        .trim()
+        .replace(/^WSO\s*1$/i, "WSO #1")
+        .replace(/^WSO\s*2$/i, "WSO #2")
+        .replace(/^Assiniboia\s*1$/i, "Assiniboia #1")
+        .replace(/^Assiniboia\s*2$/i, "Assiniboia #2")
+        .replace(/^Norwood\s*1$/i, "Norwood #1")
+        .replace(/^Norwood\s*2$/i, "Norwood #2")
+        .replace(/^Norwood\s*3$/i, "Norwood #3")
+        .replace(/^Norwood\s*4$/i, "Norwood #4")
+        .replace(/^Elmwood(?:\s*#?1)?$/i, "Elmwood #1")
+        .replace(/^St\s*James(?:\s*#?1)?$/i, "St James #1");
 
 }
-
 
 function parsePlayers(rows){
 
