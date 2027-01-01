@@ -13,22 +13,93 @@ const tableEl = document.getElementById("comparison");
 
 let games = [];
 let players = [];
-function normalizeTeam(team){
 
-    return team
-        .replace("WSO 1","WSO #1")
-        .replace("WSO 2","WSO #2")
-        .replace("Assiniboia 1","Assiniboia #1")
-        .replace("Assiniboia 2","Assiniboia #2")
-        .replace("Norwood 1","Norwood #1")
-        .replace("Norwood 2","Norwood #2")
-        .replace("Norwood 3","Norwood #3")
-        .replace("Norwood 4","Norwood #4")
-        .replace("Elmwood 1","Elmwood #1")
-        .replace("St James 1","St James #1");
+// =====================================
+// UPCOMING MATCH FILTER
+// WVEBL 2026-2027 SEASON
+// =====================================
 
+const SEASON_START_YEAR = 2026;
+
+const MONTHS = {
+    Jan: 0,
+    Feb: 1,
+    Mar: 2,
+    Apr: 3,
+    May: 4,
+    Jun: 5,
+    Jul: 6,
+    Aug: 7,
+    Sep: 8,
+    Oct: 9,
+    Nov: 10,
+    Dec: 11
+};
+
+function getMatchDate(dateText) {
+
+    const match = String(dateText || "")
+        .trim()
+        .match(/^(\d{1,2})-([A-Za-z]{3})$/);
+
+    if (!match) return null;
+
+    const day = Number(match[1]);
+
+    const monthName =
+        match[2].charAt(0).toUpperCase() +
+        match[2].slice(1).toLowerCase();
+
+    const month = MONTHS[monthName];
+
+    if (month === undefined) return null;
+
+    const year =
+        month >= 8
+        ? SEASON_START_YEAR
+        : SEASON_START_YEAR + 1;
+
+    const date = new Date(year, month, day);
+
+    if (
+        date.getFullYear() !== year ||
+        date.getMonth() !== month ||
+        date.getDate() !== day
+    ) {
+        return null;
+    }
+
+    return date;
 }
 
+function isUpcomingMatch(game) {
+
+    const matchDate = getMatchDate(game.date);
+
+    if (!matchDate) return false;
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    return matchDate >= today;
+}
+
+function normalizeTeam(team){
+
+    return String(team || "")
+        .trim()
+        .replace(/^WSO\s*1$/i, "WSO #1")
+        .replace(/^WSO\s*2$/i, "WSO #2")
+        .replace(/^Assiniboia\s*1$/i, "Assiniboia #1")
+        .replace(/^Assiniboia\s*2$/i, "Assiniboia #2")
+        .replace(/^Norwood\s*1$/i, "Norwood #1")
+        .replace(/^Norwood\s*2$/i, "Norwood #2")
+        .replace(/^Norwood\s*3$/i, "Norwood #3")
+        .replace(/^Norwood\s*4$/i, "Norwood #4")
+        .replace(/^Elmwood(?:\s*#?1)?$/i, "Elmwood #1")
+        .replace(/^St\s*James(?:\s*#?1)?$/i, "St James #1");
+
+}
 
 function parsePlayers(rows){
 
@@ -65,18 +136,33 @@ function parsePlayers(rows){
 
 function populateWeeks(){
 
-    const weeks =
-    [...new Set(games.map(g => g.week))]
-    .sort((a,b)=>a-b);
+    weekEl.innerHTML =
+        '<option value="">Select Week</option>';
+
+    const weeks = [
+        ...new Set(
+            games
+                .filter(isUpcomingMatch)
+                .map(g => Number(g.week))
+                .filter(Number.isFinite)
+        )
+    ].sort((a,b) => a-b);
 
     weeks.forEach(w => {
 
         weekEl.add(
-            new Option(`Week ${w}`,w)
+            new Option(`Week ${w}`, String(w))
         );
 
     });
 
+    matchupEl.innerHTML =
+        '<option value="">Select Matchup</option>';
+
+    if (!weeks.length) {
+        statusEl.textContent =
+            "No upcoming matchups available.";
+    }
 }
 
 function populateMatchups(){
@@ -88,10 +174,11 @@ function populateMatchups(){
     weekEl.value;
 
     games
-        .filter(g =>
-            String(g.week) === week
-        )
-        .forEach(g => {
+    .filter(g =>
+        String(g.week) === week &&
+        isUpcomingMatch(g)
+    )
+    .forEach(g => {
 
             const label =
             `${g.home} vs ${g.visitor}`;
