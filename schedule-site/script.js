@@ -109,12 +109,39 @@ function render(){
 
     scheduleEl.replaceChildren();
 
-    weeks.forEach((rows,week) => {
+    let previousRound = null;
 
-        const section = document.createElement("section");
+weeks.forEach((rows,week) => {
 
-        const heading = document.createElement("h2");
-        heading.textContent = `Week ${week}`;
+    const weekNumber = Number(week);
+
+    let round = null;
+
+    if (weekNumber >= 1 && weekNumber <= 9) {
+        round = 1;
+    } else if (weekNumber >= 10 && weekNumber <= 18) {
+        round = 2;
+    } else if (weekNumber >= 19 && weekNumber <= 27) {
+        round = 3;
+    }
+
+    // Add a round heading when entering a new round
+    if (round !== null && round !== previousRound) {
+
+        const roundHeading = document.createElement("h2");
+        roundHeading.className = "round-heading";
+        roundHeading.textContent = `ROUND ${round}`;
+
+        scheduleEl.appendChild(roundHeading);
+
+        previousRound = round;
+    }
+
+    // Create the section for this week's matches
+    const section = document.createElement("section");
+
+    const heading = document.createElement("h2");
+    heading.textContent = `Week ${week}`;
 
         const table = document.createElement("table");
 

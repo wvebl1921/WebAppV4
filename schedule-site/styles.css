@@ -263,3 +263,32 @@ body{
         font-size:12px;
     }
 }
+
+    #scheduleTitle {
+        display: none;
+}
+
+/* ROUND HEADINGS - YELLOW HIGHLIGHT */
+
+#schedule .round-heading{
+    background:#fff200;
+    color:#222;
+    font-size:17px;
+    font-weight:bold;
+    text-align:center;
+    padding:8px 10px;
+    margin:24px 0 12px;
+    border-radius:3px;
+}
+
+/* Mobile */
+
+@media(max-width:600px){
+
+    #schedule .round-heading{
+        font-size:15px;
+        padding:8px;
+        margin:18px 0 10px;
+    }
+
+}
