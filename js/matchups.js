@@ -13,6 +13,77 @@ const tableEl = document.getElementById("comparison");
 
 let games = [];
 let players = [];
+
+// =====================================
+// UPCOMING MATCH FILTER
+// WVEBL 2026-2027 SEASON
+// =====================================
+
+const SEASON_START_YEAR = 2026;
+
+const MONTHS = {
+    Jan: 0,
+    Feb: 1,
+    Mar: 2,
+    Apr: 3,
+    May: 4,
+    Jun: 5,
+    Jul: 6,
+    Aug: 7,
+    Sep: 8,
+    Oct: 9,
+    Nov: 10,
+    Dec: 11
+};
+
+function getMatchDate(dateText) {
+
+    const match = String(dateText || "")
+        .trim()
+        .match(/^(\d{1,2})-([A-Za-z]{3})$/);
+
+    if (!match) return null;
+
+    const day = Number(match[1]);
+
+    const monthName =
+        match[2].charAt(0).toUpperCase() +
+        match[2].slice(1).toLowerCase();
+
+    const month = MONTHS[monthName];
+
+    if (month === undefined) return null;
+
+    const year =
+        month >= 8
+        ? SEASON_START_YEAR
+        : SEASON_START_YEAR + 1;
+
+    const date = new Date(year, month, day);
+
+    if (
+        date.getFullYear() !== year ||
+        date.getMonth() !== month ||
+        date.getDate() !== day
+    ) {
+        return null;
+    }
+
+    return date;
+}
+
+function isUpcomingMatch(game) {
+
+    const matchDate = getMatchDate(game.date);
+
+    if (!matchDate) return false;
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    return matchDate >= today;
+}
+
 function normalizeTeam(team){
 
     return team
@@ -65,18 +136,33 @@ function parsePlayers(rows){
 
 function populateWeeks(){
 
-    const weeks =
-    [...new Set(games.map(g => g.week))]
-    .sort((a,b)=>a-b);
+    weekEl.innerHTML =
+        '<option value="">Select Week</option>';
+
+    const weeks = [
+        ...new Set(
+            games
+                .filter(isUpcomingMatch)
+                .map(g => Number(g.week))
+                .filter(Number.isFinite)
+        )
+    ].sort((a,b) => a-b);
 
     weeks.forEach(w => {
 
         weekEl.add(
-            new Option(`Week ${w}`,w)
+            new Option(`Week ${w}`, String(w))
         );
 
     });
 
+    matchupEl.innerHTML =
+        '<option value="">Select Matchup</option>';
+
+    if (!weeks.length) {
+        statusEl.textContent =
+            "No upcoming matchups available.";
+    }
 }
 
 function populateMatchups(){
@@ -88,10 +174,11 @@ function populateMatchups(){
     weekEl.value;
 
     games
-        .filter(g =>
-            String(g.week) === week
-        )
-        .forEach(g => {
+    .filter(g =>
+        String(g.week) === week &&
+        isUpcomingMatch(g)
+    )
+    .forEach(g => {
 
             const label =
             `${g.home} vs ${g.visitor}`;
