@@ -1,0 +1,264 @@
+/* ===================================
+   WVEBL GOOGLE SITES SCHEDULE
+   =================================== */
+
+*{
+    box-sizing:border-box;
+}
+
+html,
+body{
+    margin:0;
+    padding:0;
+    width:100%;
+    background:transparent;
+    font-family:Arial,sans-serif;
+    color:#222;
+}
+
+/* MAIN CONTAINER */
+
+.schedule-container{
+    width:100%;
+    max-width:900px;
+    margin:0 auto;
+    padding:4px;
+}
+
+/* TITLE */
+
+#scheduleTitle{
+    color:#0a5c36;
+    font-size:20px;
+    font-weight:bold;
+    text-align:center;
+    margin:8px 0 14px;
+}
+
+/* FILTER CONTROLS */
+
+.filters{
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-bottom:10px;
+}
+
+#team{
+    padding:8px;
+    font-size:14px;
+    border:1px solid #bbb;
+    border-radius:5px;
+    background:white;
+    max-width:260px;
+    min-width:180px;
+}
+
+.toggle{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    font-size:14px;
+    white-space:nowrap;
+}
+
+.toggle input{
+    width:16px;
+    height:16px;
+    accent-color:#0a5c36;
+}
+
+/* STATUS */
+
+#status{
+    font-size:13px;
+    color:#666;
+    margin:8px 0 12px;
+}
+
+/* WEEK HEADINGS */
+
+#schedule h2{
+    background:#0a5c36;
+    color:white;
+    font-size:15px;
+    padding:8px 10px;
+    margin:14px 0 0;
+    font-weight:bold;
+}
+
+/* TABLE CONTAINER */
+
+.table-wrap{
+    width:100%;
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+}
+
+/* TABLE */
+
+#schedule table{
+    width:100%;
+    border-collapse:collapse;
+    table-layout:fixed;
+    font-size:13px;
+}
+
+/* HEADERS */
+
+#schedule th{
+    background:#0a5c36;
+    color:white;
+    font-weight:bold;
+    padding:8px 5px;
+    text-align:left;
+    border:1px solid white;
+}
+
+/* CELLS */
+
+#schedule td{
+    padding:7px 5px;
+    border:1px solid white;
+    text-align:left;
+    vertical-align:middle;
+    overflow-wrap:break-word;
+}
+
+/* ALTERNATING ROWS */
+
+#schedule tbody tr:nth-child(odd){
+    background:#ffffff;
+}
+
+#schedule tbody tr:nth-child(even){
+    background:#f4f8f5;
+}
+
+/* HOME TEAM */
+
+#schedule td.home{
+    font-weight:bold;
+}
+
+/* SELECTED TEAM */
+
+#schedule td.mine{
+    color:#0a5c36;
+    font-weight:bold;
+}
+
+/* COLUMN WIDTHS */
+
+#schedule th:nth-child(1),
+#schedule td:nth-child(1){
+    width:19%;
+}
+
+#schedule th:nth-child(2),
+#schedule td:nth-child(2){
+    width:27%;
+}
+
+#schedule th:nth-child(3),
+#schedule td:nth-child(3){
+    width:27%;
+}
+
+#schedule th:nth-child(4),
+#schedule td:nth-child(4){
+    width:27%;
+}
+
+/* LINKS */
+
+.schedule-links{
+    display:flex;
+    flex-wrap:wrap;
+    gap:15px;
+    margin-top:15px;
+    font-size:13px;
+}
+
+.schedule-links a{
+    color:#0a5c36;
+    font-weight:bold;
+    text-decoration:none;
+}
+
+.schedule-links a:hover{
+    text-decoration:underline;
+}
+
+/* ===================================
+   MOBILE PHONES
+   =================================== */
+
+@media(max-width:600px){
+
+    .schedule-container{
+        padding:2px;
+    }
+
+    #scheduleTitle{
+        font-size:17px;
+        margin:8px 0 12px;
+    }
+
+    .filters{
+        gap:8px;
+    }
+
+    #team{
+        width:100%;
+        max-width:100%;
+        min-width:0;
+        font-size:14px;
+    }
+
+    .toggle{
+        font-size:13px;
+    }
+
+    #schedule h2{
+        font-size:13px;
+        padding:7px;
+    }
+
+    #schedule table{
+        font-size:11px;
+    }
+
+    #schedule th{
+        padding:6px 3px;
+    }
+
+    #schedule td{
+        padding:6px 3px;
+    }
+
+    #schedule th:nth-child(1),
+    #schedule td:nth-child(1){
+        width:19%;
+    }
+
+    #schedule th:nth-child(2),
+    #schedule td:nth-child(2){
+        width:27%;
+    }
+
+    #schedule th:nth-child(3),
+    #schedule td:nth-child(3){
+        width:27%;
+    }
+
+    #schedule th:nth-child(4),
+    #schedule td:nth-child(4){
+        width:27%;
+    }
+
+    .schedule-links{
+        font-size:12px;
+    }
+}
