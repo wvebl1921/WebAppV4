@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>WVEBL League Schedule</title>
+
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+<main class="schedule-container">
+
+    <h1 id="scheduleTitle">WVEBL League Schedule</h1>
+
+    <div class="filters">
+
+        <select id="team" aria-label="Filter schedule by team">
+            <option value="">All Teams</option>
+        </select>
+
+        <label class="toggle">
+            <input type="checkbox" id="upcoming">
+            Upcoming Only
+        </label>
+
+    </div>
+
+    <p id="status" role="status" aria-live="polite">
+        Loading schedule...
+    </p>
+
+    <div id="schedule"></div>
+
+    <div class="schedule-links">
+
+        <a
+            id="pdf"
+            href="https://www.wvebl.com/schedule"
+            target="_blank"
+            rel="noopener noreferrer"
+            hidden>
+            Printable Schedule
+        </a>
+
+        <a
+            href="https://www.wvebl.com/schedule"
+            target="_blank"
+            rel="noopener noreferrer">
+            WVEBL Schedule Page
+        </a>
+
+    </div>
+
+</main>
+
+<script src="script.js"></script>
+
+</body>
+</html>
