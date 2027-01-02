@@ -266,3 +266,31 @@ body{
     }
 
 }
+
+/* =====================================
+   WVEBL PLAYER INDICATORS
+   ===================================== */
+
+/* New league player */
+
+#players td.new-player {
+    color: #e00000;
+    font-weight: bold;
+}
+
+/* Returning league player */
+
+#players td.returning-player {
+    color: #800080;
+    font-weight: bold;
+}
+
+/* =====================================
+   WVEBL HIGH BREAK TROPHY LEADERS
+   ===================================== */
+
+#players td.trophy-leader {
+    background: #ffff00;
+    color: #ff0000;
+    font-weight: bold;
+}
