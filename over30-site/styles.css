@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap');
+
 /* =====================================
    WVEBL BREAKS OVER 30
    GOOGLE SITES VERSION
@@ -12,7 +14,7 @@ body {
     margin: 0;
     padding: 0;
     width: 100%;
-    font-family: Arial, sans-serif;
+    font-family: 'Lato', Arial, sans-serif;
     background: transparent;
     color: #222;
 }
@@ -24,23 +26,6 @@ body {
     max-width: 500px;
     margin: 0 auto;
     padding: 4px;
-}
-
-/* SEARCH */
-
-.filters {
-    display: flex;
-    justify-content: center;
-    margin-bottom: 8px;
-}
-
-#search {
-    width: 100%;
-    max-width: 320px;
-    padding: 8px;
-    font-size: 14px;
-    border: 1px solid #bbb;
-    border-radius: 5px;
 }
 
 /* STATUS */
@@ -75,7 +60,7 @@ body {
     width: 100%;
     border-collapse: collapse;
     table-layout: auto;
-    font-size: 13px;
+    font-size: 12px;
     margin: 0;
 }
 
