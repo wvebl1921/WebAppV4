@@ -14,11 +14,15 @@ body{
     color:#222;
 }
 
-.container{
-    width:100%;
-    max-width:900px;
-    margin:0;
-    padding:4px;
+/* Center the Handicaps section */
+
+.container {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 900px;
+    margin-left: auto;
+    margin-right: auto;
+    padding: 4px;
 }
 
 /* SEARCH AND TEAM FILTER */
@@ -132,4 +136,17 @@ body{
     #players td{
         padding:4px 3px;
     }
+}
+
+/* Keep the table within its container */
+
+.container .table-wrap {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.container #players {
+    width: 100%;
+    border-collapse: collapse;
 }
