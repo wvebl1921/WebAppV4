@@ -63,10 +63,12 @@ body {
 /* TABLE */
 
 #breaksTable {
-    width: 100%;
+    width: max-content;
+    min-width: 300px;
     border-collapse: collapse;
     table-layout: auto;
     font-size: 13px;
+    margin: 0 auto;
 }
 
 #breaksTable th,
@@ -87,24 +89,30 @@ body {
     padding: 6px;
 }
 
-/* PLAYER COLUMN */
+/* PLAYER - EXPANDS ONLY FOR LONGER NAMES */
 
 #breaksTable th:first-child,
 #breaksTable td:first-child {
+    width: 1%;
     min-width: 185px;
-    width: 60%;
     text-align: left;
     padding-left: 8px;
+    padding-right: 8px;
+    white-space: nowrap;
 }
 
 /* BREAKS COLUMN */
 
+/* BREAKS - EXPANDS AS MORE BREAKS ARE ADDED */
+
 #breaksTable th:nth-child(2),
 #breaksTable td:nth-child(2) {
+    width: auto;
     min-width: 115px;
-    width: 40%;
     text-align: left;
     padding-left: 8px;
+    padding-right: 8px;
+    white-space: nowrap;
 }
 
 /* ALTERNATING ROWS */
