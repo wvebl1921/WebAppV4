@@ -16,6 +16,66 @@ let players = [];
 let sortKey = null;
 let sortDir = 1;
 
+/* =====================================
+   WVEBL HIGH BREAK TROPHY CATEGORIES
+   ===================================== */
+
+function getTrophyCategory(handicap) {
+
+    const hcp = Number(handicap);
+
+    if (!Number.isFinite(hcp)) return null;
+
+    // Tom Hargreaves Trophy
+    if (hcp <= -130) return "hargreaves";
+
+    // Peter Vosters Trophy
+    if (hcp >= -125 && hcp <= -40) {
+        return "vosters";
+    }
+
+    // Syd Spence Trophy
+    if (hcp >= -35 && hcp <= 50) {
+        return "spence";
+    }
+
+    return null;
+}
+
+function calculateHighBreakLeaders(players) {
+
+    const leaders = {
+        hargreaves: -Infinity,
+        vosters: -Infinity,
+        spence: -Infinity
+    };
+
+    players.forEach(player => {
+
+        const category =
+            getTrophyCategory(player.HNDCP);
+
+        const highBreak =
+            Number(player.BREAK);
+
+        if (
+            category &&
+            String(player.BREAK || "").trim() !== "" &&
+            Number.isFinite(highBreak)
+        ) {
+
+            leaders[category] = Math.max(
+                leaders[category],
+                highBreak
+            );
+
+        }
+
+    });
+
+    return leaders;
+}
+
 const statusEl = document.getElementById("status");
 const tableEl = document.getElementById("players");
 const searchEl = document.getElementById("search");
@@ -136,22 +196,62 @@ function render(){
 
     const tbody = document.createElement("tbody");
 
-    list.forEach(player => {
+// Calculate leaders using ALL players,
+// not just the currently filtered players.
+const highBreakLeaders =
+    calculateHighBreakLeaders(players);
 
-        const row = tbody.insertRow();
+list.forEach(player => {
 
-        COLUMNS.forEach(column => {
+    const row = tbody.insertRow();
 
-            const td = row.insertCell();
+    const category =
+        getTrophyCategory(player.HNDCP);
 
-            td.textContent = player[column.key] || "";
+    const highBreak =
+        Number(player.BREAK);
 
-            if(column.num){
-                td.className = "num";
-            }
+    COLUMNS.forEach(column => {
 
-        });
+        const td = row.insertCell();
+
+        const value = player[column.key] || "";
+
+        td.textContent = value;
+
+        if(column.num){
+            td.className = "num";
+        }
+
+        // Highlight current trophy-leading break
+        if (
+            column.key === "BREAK" &&
+            category &&
+            String(player.BREAK || "").trim() !== "" &&
+            Number.isFinite(highBreak) &&
+            highBreak === highBreakLeaders[category]
+        ) {
+            td.classList.add("trophy-leader");
+        }
+
+        // New league players
+        if (
+            column.key === "Player" &&
+            String(value).trim().endsWith("**")
+        ) {
+            td.classList.add("new-player");
+        }
+
+        // Returning league players
+        if (
+            column.key === "Player" &&
+            String(value).trim().endsWith("^^")
+        ) {
+            td.classList.add("returning-player");
+        }
+
     });
+});
 
     tableEl.replaceChildren(thead,tbody);
 
