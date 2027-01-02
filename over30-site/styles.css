@@ -153,3 +153,60 @@ body{
     }
 
 }
+
+/* =====================================
+   MATCH SEARCH, BANNER AND TABLE WIDTHS
+   ===================================== */
+
+/* Main container */
+
+.container {
+    width: 100%;
+    max-width: 320px;
+    margin: 0 auto;
+    padding: 4px;
+}
+
+/* Search box */
+
+#search {
+    width: 100%;
+    max-width: 100%;
+}
+
+/* Yellow League Breaks banner */
+
+.section-title {
+    width: 100%;
+    margin: 12px 0 0;
+}
+
+/* Table */
+
+#breaksTable {
+    width: 100%;
+    table-layout: auto;
+    margin: 0;
+}
+
+/* Player column */
+
+#breaksTable th:first-child,
+#breaksTable td:first-child {
+    width: 60%;
+    min-width: 0;
+    padding-left: 6px;
+    padding-right: 8px;
+    text-align: left;
+}
+
+/* Breaks column */
+
+#breaksTable th:nth-child(2),
+#breaksTable td:nth-child(2) {
+    width: 40%;
+    min-width: 0;
+    padding-left: 8px;
+    padding-right: 8px;
+    text-align: left;
+}
