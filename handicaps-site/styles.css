@@ -141,15 +141,84 @@ body{
     }
 }
 
-/* Keep the table within its container */
+/* =====================================
+   COMPACT HANDICAPS TABLE
+   ===================================== */
 
-.container .table-wrap {
-    width: 100%;
+#players {
+    width: auto;
     max-width: 100%;
-    overflow-x: auto;
+    margin: 0 auto;
+    table-layout: auto;
 }
 
-.container #players {
-    width: 100%;
-    border-collapse: collapse;
+/* Reduce spacing in every column */
+
+#players th,
+#players td {
+    padding: 4px 3px;
+}
+
+/* Player */
+
+#players th:nth-child(1),
+#players td:nth-child(1) {
+    min-width: 145px;
+    text-align: left;
+}
+
+/* Team */
+
+#players th:nth-child(2),
+#players td:nth-child(2) {
+    min-width: 115px;
+    text-align: left;
+}
+
+/* Handicap */
+
+#players th:nth-child(3),
+#players td:nth-child(3) {
+    min-width: 45px;
+    text-align: center;
+}
+
+/* Wins */
+
+#players th:nth-child(4),
+#players td:nth-child(4) {
+    min-width: 30px;
+    text-align: center;
+}
+
+/* Losses */
+
+#players th:nth-child(5),
+#players td:nth-child(5) {
+    min-width: 30px;
+    text-align: center;
+}
+
+/* Win Percentage */
+
+#players th:nth-child(6),
+#players td:nth-child(6) {
+    min-width: 55px;
+    text-align: center;
+}
+
+/* High Break */
+
+#players th:nth-child(7),
+#players td:nth-child(7) {
+    min-width: 75px;
+    text-align: center;
+}
+
+/* Starting Handicap */
+
+#players th:nth-child(8),
+#players td:nth-child(8) {
+    min-width: 45px;
+    text-align: center;
 }
