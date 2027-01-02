@@ -33,7 +33,22 @@
         Loading handicaps...
     </p>
 
-    <div class="table-wrap">
+    <!-- Mobile table zoom controls -->
+    <div class="zoom-controls" aria-label="Handicaps table zoom controls">
+        <button type="button" id="zoomOut" aria-label="Zoom out">
+            −
+        </button>
+
+        <button type="button" id="fitScreen">
+            Fit to Screen
+        </button>
+
+        <button type="button" id="zoomIn" aria-label="Zoom in">
+            +
+        </button>
+    </div>
+
+    <div class="table-wrap" id="tableWrap">
         <table id="players"></table>
     </div>
 
