@@ -31,18 +31,20 @@ body {
 .filters {
     display: flex;
     justify-content: center;
-    flex-wrap: wrap;
+    align-items: center;
+    flex-wrap: nowrap;
     gap: 8px;
     margin-bottom: 8px;
 }
 
 .filters input,
 .filters select {
-    flex: 0 1 220px;
-    width: 220px;
+    flex: 0 1 150px;
+    width: 150px;
+    min-width: 0;
     max-width: 100%;
-    padding: 8px;
-    font-size: 14px;
+    padding: 6px;
+    font-size: 13px;
     border: 1px solid #bbb;
     border-radius: 5px;
     background: white;
@@ -79,6 +81,7 @@ body {
 #recordsTable th {
     background: #0a5c36;
     color: white;
+    font-size: 14px;
     font-weight: bold;
     padding: 7px 6px;
     border: 1px solid white;
@@ -160,12 +163,6 @@ body {
 
     .container {
         padding: 2px;
-    }
-
-    .filters input,
-    .filters select {
-        flex: 1 1 100%;
-        width: 100%;
     }
 
     #recordsTable {
