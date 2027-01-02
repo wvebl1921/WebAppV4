@@ -14,8 +14,6 @@ const COLUMNS = [
     {key:"Loss", label:"Loss", num:true}
 ];
 
-const searchEl = document.getElementById("search");
-const teamEl = document.getElementById("team");
 const statusEl = document.getElementById("status");
 const tableEl = document.getElementById("recordsTable");
 
@@ -81,22 +79,7 @@ function toNumber(value) {
 
 function render() {
 
-    const query = searchEl.value.trim().toLowerCase();
-    const selectedTeam = teamEl.value;
-
-    let list = records.filter(record => {
-
-        const matchesName =
-            !query ||
-            record.Player.toLowerCase().includes(query);
-
-        const matchesTeam =
-            !selectedTeam ||
-            record.Team === selectedTeam;
-
-        return matchesName && matchesTeam;
-
-    });
+    let list = [...records];
 
     if (sortKey) {
 
@@ -211,20 +194,6 @@ Papa.parse(CSV_URL, {
 
             return;
         }
-
-        const teams = [
-            ...new Set(
-                records.map(record => record.Team)
-                    .filter(Boolean)
-            )
-        ].sort();
-
-        teams.forEach(team => {
-            teamEl.add(new Option(team,team));
-        });
-
-        searchEl.addEventListener("input",render);
-        teamEl.addEventListener("change",render);
 
         render();
     },
