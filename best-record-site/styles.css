@@ -1,0 +1,179 @@
+/* =====================================
+   WVEBL BEST RECORD
+   GOOGLE SITES VERSION
+   ===================================== */
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    font-family: Arial, sans-serif;
+    background: transparent;
+    color: #222;
+}
+
+/* MAIN CONTAINER */
+
+.container {
+    width: 100%;
+    max-width: 650px;
+    margin: 0 auto;
+    padding: 4px;
+}
+
+/* SEARCH AND TEAM FILTER */
+
+.filters {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.filters input,
+.filters select {
+    flex: 0 1 220px;
+    width: 220px;
+    max-width: 100%;
+    padding: 8px;
+    font-size: 14px;
+    border: 1px solid #bbb;
+    border-radius: 5px;
+    background: white;
+}
+
+/* STATUS */
+
+#status {
+    font-size: 12px;
+    color: #666;
+    text-align: center;
+    margin: 8px 0;
+}
+
+/* TABLE WRAPPER */
+
+.table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* TABLE */
+
+#recordsTable {
+    width: max-content;
+    min-width: 480px;
+    border-collapse: collapse;
+    table-layout: auto;
+    margin: 0 auto;
+    font-size: 13px;
+}
+
+#recordsTable th {
+    background: #0a5c36;
+    color: white;
+    font-weight: bold;
+    padding: 7px 6px;
+    border: 1px solid white;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+#recordsTable td {
+    padding: 6px;
+    border: 1px solid white;
+    white-space: nowrap;
+}
+
+/* PLAYER */
+
+#recordsTable th:nth-child(1),
+#recordsTable td:nth-child(1) {
+    min-width: 165px;
+    text-align: left;
+}
+
+/* TEAM */
+
+#recordsTable th:nth-child(2),
+#recordsTable td:nth-child(2) {
+    min-width: 135px;
+    text-align: left;
+}
+
+/* HANDICAP */
+
+#recordsTable th:nth-child(3),
+#recordsTable td:nth-child(3) {
+    min-width: 65px;
+    text-align: center;
+}
+
+/* WINS */
+
+#recordsTable th:nth-child(4),
+#recordsTable td:nth-child(4) {
+    min-width: 55px;
+    text-align: center;
+}
+
+/* LOSSES */
+
+#recordsTable th:nth-child(5),
+#recordsTable td:nth-child(5) {
+    min-width: 55px;
+    text-align: center;
+}
+
+/* ALTERNATING ROWS */
+
+#recordsTable tbody tr:nth-child(odd) {
+    background: #d9ead3;
+}
+
+#recordsTable tbody tr:nth-child(even) {
+    background: #b6d7a8;
+}
+
+/* PLAYER INDICATORS */
+
+#recordsTable td.new-player {
+    color: #e00000;
+    font-weight: bold;
+}
+
+#recordsTable td.returning-player {
+    color: #800080;
+    font-weight: bold;
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+
+    .container {
+        padding: 2px;
+    }
+
+    .filters input,
+    .filters select {
+        flex: 1 1 100%;
+        width: 100%;
+    }
+
+    #recordsTable {
+        font-size: 12px;
+    }
+
+    #recordsTable th,
+    #recordsTable td {
+        padding: 5px 4px;
+    }
+}

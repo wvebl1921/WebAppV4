@@ -1,0 +1,296 @@
+/* WVEBL GOOGLE SITES HANDICAPS */
+
+*{
+    box-sizing:border-box;
+}
+
+html,
+body{
+    margin:0;
+    padding:0;
+    width:100%;
+    background:transparent;
+    font-family:Arial,sans-serif;
+    color:#222;
+}
+
+/* Center the Handicaps section */
+
+.container {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 900px;
+    margin-left: auto;
+    margin-right: auto;
+    padding: 4px;
+}
+
+/* SEARCH AND TEAM FILTER */
+
+.filters{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-bottom:8px;
+}
+
+.filters input,
+.filters select{
+    padding:8px;
+    font-size:14px;
+    border:1px solid #bbb;
+    border-radius:5px;
+    background:white;
+    flex:1 1 180px;
+    min-width:0;
+}
+
+#status{
+    font-size:12px;
+    color:#666;
+    margin:8px 0;
+}
+
+/* TABLE */
+
+.table-wrap{
+    width:100%;
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+}
+
+#players{
+    width:100%;
+    border-collapse:collapse;
+    table-layout:auto;
+    font-size:13px;
+}
+
+#players th{
+    background:#0a5c36;
+    color:white;
+    font-weight:bold;
+    padding:6px 4px;
+    text-align:left;
+    white-space:nowrap;
+    border:1px solid white;
+    cursor:pointer;
+}
+
+#players td{
+    padding:5px 4px;
+    border:1px solid white;
+    white-space:nowrap;
+}
+
+#players tbody tr:nth-child(odd){
+    background:#ffffff;
+}
+
+#players tbody tr:nth-child(even){
+    background:#f4f8f5;
+}
+
+/* Center all numerical columns */
+
+#players th.num,
+#players td.num{
+    text-align:center;
+}
+
+/* TABLET */
+
+@media(max-width:900px){
+
+    #players{
+        font-size:11px;
+    }
+
+    #players th,
+    #players td{
+        padding:5px 3px;
+    }
+}
+
+/* MOBILE */
+
+@media(max-width:600px){
+
+    .container{
+        padding:2px;
+    }
+
+    .filters{
+        gap:6px;
+    }
+
+    .filters input,
+    .filters select{
+        width:100%;
+        flex:1 1 100%;
+        font-size:14px;
+    }
+
+    #players{
+        font-size:10px;
+    }
+
+    #players th,
+    #players td{
+        padding:4px 3px;
+    }
+}
+
+/* =====================================
+   COMPACT HANDICAPS TABLE
+   ===================================== */
+
+#players {
+    width: auto;
+    max-width: 100%;
+    margin: 0 auto;
+    table-layout: auto;
+}
+
+/* Reduce spacing in every column */
+
+#players th,
+#players td {
+    padding: 4px 3px;
+}
+
+/* Player */
+
+#players th:nth-child(1),
+#players td:nth-child(1) {
+    min-width: 145px;
+    text-align: left;
+}
+
+/* Team */
+
+#players th:nth-child(2),
+#players td:nth-child(2) {
+    min-width: 115px;
+    text-align: left;
+}
+
+/* Handicap */
+
+#players th:nth-child(3),
+#players td:nth-child(3) {
+    min-width: 45px;
+    text-align: center;
+}
+
+/* Wins */
+
+#players th:nth-child(4),
+#players td:nth-child(4) {
+    min-width: 30px;
+    text-align: center;
+}
+
+/* Losses */
+
+#players th:nth-child(5),
+#players td:nth-child(5) {
+    min-width: 30px;
+    text-align: center;
+}
+
+/* Win Percentage */
+
+#players th:nth-child(6),
+#players td:nth-child(6) {
+    min-width: 55px;
+    text-align: center;
+}
+
+/* High Break */
+
+#players th:nth-child(7),
+#players td:nth-child(7) {
+    min-width: 75px;
+    text-align: center;
+}
+
+/* Starting Handicap */
+
+#players th:nth-child(8),
+#players td:nth-child(8) {
+    min-width: 45px;
+    text-align: center;
+}
+
+/* =====================================
+   FINAL HANDICAPS LAYOUT ADJUSTMENTS
+   ===================================== */
+
+/* Compact search and team filters */
+
+.filters {
+    justify-content: center;
+    gap: 8px;
+}
+
+.filters input,
+.filters select {
+    flex: 0 1 250px;
+    width: 250px;
+    max-width: 100%;
+}
+
+/* Slightly wider Player column */
+
+#players th:nth-child(1),
+#players td:nth-child(1) {
+    min-width: 165px;
+}
+
+/* Slightly wider Team column */
+
+#players th:nth-child(2),
+#players td:nth-child(2) {
+    min-width: 135px;
+}
+
+/* Mobile adjustments */
+
+@media (max-width:600px) {
+
+    .filters input,
+    .filters select {
+        flex: 1 1 100%;
+        width: 100%;
+    }
+
+}
+
+/* =====================================
+   WVEBL PLAYER INDICATORS
+   ===================================== */
+
+/* New league player */
+
+#players td.new-player {
+    color: #e00000;
+    font-weight: bold;
+}
+
+/* Returning league player */
+
+#players td.returning-player {
+    color: #800080;
+    font-weight: bold;
+}
+
+/* =====================================
+   WVEBL HIGH BREAK TROPHY LEADERS
+   ===================================== */
+
+#players td.trophy-leader {
+    background: #ffff00;
+    color: #ff0000;
+    font-weight: bold;
+}
