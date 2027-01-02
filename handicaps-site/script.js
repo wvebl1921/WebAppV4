@@ -296,3 +296,120 @@ Papa.parse(CSV_URL,{
             "Couldn't load handicaps. Please try again later.";
     }
 });
+
+/* =====================================
+   WVEBL HANDICAPS MOBILE ZOOM
+   ===================================== */
+
+const tableWrap = document.getElementById("tableWrap");
+const zoomOutBtn = document.getElementById("zoomOut");
+const zoomInBtn = document.getElementById("zoomIn");
+const fitScreenBtn = document.getElementById("fitScreen");
+
+let currentZoom = 1;
+let fitMode = true;
+
+const MIN_ZOOM = 0.25;
+const MAX_ZOOM = 2;
+const ZOOM_STEP = 0.1;
+
+/* Apply zoom to the table only */
+
+function applyTableZoom(value) {
+
+    currentZoom = Math.max(
+        MIN_ZOOM,
+        Math.min(MAX_ZOOM, value)
+    );
+
+    tableEl.style.zoom = currentZoom;
+
+    tableWrap.scrollLeft = 0;
+}
+
+/* Fit all columns inside the available width */
+
+function fitTableToScreen() {
+
+    if (!tableEl.rows.length) return;
+
+    // Measure the table at its original size.
+    tableEl.style.zoom = 1;
+
+    const availableWidth = tableWrap.clientWidth;
+    const tableWidth = tableEl.getBoundingClientRect().width;
+
+    if (!availableWidth || !tableWidth) return;
+
+    const fitZoom = Math.min(
+        1,
+        availableWidth / tableWidth
+    );
+
+    fitMode = true;
+    applyTableZoom(fitZoom);
+}
+
+/* Zoom In */
+
+zoomInBtn.addEventListener("click", () => {
+
+    fitMode = false;
+
+    applyTableZoom(
+        currentZoom + ZOOM_STEP
+    );
+
+});
+
+/* Zoom Out */
+
+zoomOutBtn.addEventListener("click", () => {
+
+    fitMode = false;
+
+    applyTableZoom(
+        currentZoom - ZOOM_STEP
+    );
+
+});
+
+/* Fit to Screen */
+
+fitScreenBtn.addEventListener("click", () => {
+
+    fitTableToScreen();
+
+});
+
+/* Refit when the available width changes */
+
+window.addEventListener("resize", () => {
+
+    if (fitMode) {
+        fitTableToScreen();
+    }
+
+});
+
+/* Detect table updates from sorting or filtering */
+
+const tableObserver = new MutationObserver(() => {
+
+    if (fitMode) {
+
+        requestAnimationFrame(() => {
+            fitTableToScreen();
+        });
+
+    }
+
+});
+
+tableObserver.observe(tableEl, {
+    childList: true
+});
+
+/* Automatically fit after Google Sheets data loads */
+
+fitTableToScreen();

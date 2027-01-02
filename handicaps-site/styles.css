@@ -294,3 +294,55 @@ body{
     color: #ff0000;
     font-weight: bold;
 }
+
+/* =====================================
+   WVEBL HANDICAPS MOBILE ZOOM CONTROLS
+   ===================================== */
+
+/* Hidden on desktop and tablet */
+
+.zoom-controls {
+    display: none;
+}
+
+/* Show controls on mobile phones */
+
+@media (max-width: 600px) {
+
+    .zoom-controls {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+        margin: 8px 0 12px;
+    }
+
+    .zoom-controls button {
+        background: #0a5c36;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        padding: 8px 12px;
+        font-size: 13px;
+        font-weight: bold;
+        cursor: pointer;
+        min-height: 36px;
+    }
+
+    .zoom-controls button:active {
+        background: #087344;
+    }
+
+    #fitScreen {
+        min-width: 110px;
+    }
+
+    /* Keep the table within the mobile embed */
+
+    #tableWrap {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+}
