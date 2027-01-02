@@ -222,3 +222,47 @@ body{
     min-width: 45px;
     text-align: center;
 }
+
+/* =====================================
+   FINAL HANDICAPS LAYOUT ADJUSTMENTS
+   ===================================== */
+
+/* Compact search and team filters */
+
+.filters {
+    justify-content: center;
+    gap: 8px;
+}
+
+.filters input,
+.filters select {
+    flex: 0 1 250px;
+    width: 250px;
+    max-width: 100%;
+}
+
+/* Slightly wider Player column */
+
+#players th:nth-child(1),
+#players td:nth-child(1) {
+    min-width: 165px;
+}
+
+/* Slightly wider Team column */
+
+#players th:nth-child(2),
+#players td:nth-child(2) {
+    min-width: 135px;
+}
+
+/* Mobile adjustments */
+
+@media (max-width:600px) {
+
+    .filters input,
+    .filters select {
+        flex: 1 1 100%;
+        width: 100%;
+    }
+
+}
