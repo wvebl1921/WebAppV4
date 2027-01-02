@@ -1,0 +1,134 @@
+/* WVEBL GOOGLE SITES HANDICAPS */
+
+*{
+    box-sizing:border-box;
+}
+
+html,
+body{
+    margin:0;
+    padding:0;
+    width:100%;
+    background:transparent;
+    font-family:Arial,sans-serif;
+    color:#222;
+}
+
+.container{
+    width:100%;
+    max-width:100%;
+    margin:0;
+    padding:4px;
+}
+
+/* SEARCH AND TEAM FILTER */
+
+.filters{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-bottom:8px;
+}
+
+.filters input,
+.filters select{
+    padding:8px;
+    font-size:14px;
+    border:1px solid #bbb;
+    border-radius:5px;
+    background:white;
+    flex:1 1 180px;
+    min-width:0;
+}
+
+#status{
+    font-size:12px;
+    color:#666;
+    margin:8px 0;
+}
+
+/* TABLE */
+
+.table-wrap{
+    width:100%;
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+}
+
+#players{
+    width:100%;
+    border-collapse:collapse;
+    font-size:13px;
+}
+
+#players th{
+    background:#0a5c36;
+    color:white;
+    font-weight:bold;
+    padding:8px 5px;
+    text-align:left;
+    white-space:nowrap;
+    border:1px solid white;
+    cursor:pointer;
+}
+
+#players td{
+    padding:6px 5px;
+    border:1px solid white;
+    white-space:nowrap;
+}
+
+#players tbody tr:nth-child(odd){
+    background:#ffffff;
+}
+
+#players tbody tr:nth-child(even){
+    background:#f4f8f5;
+}
+
+#players .num{
+    text-align:right;
+}
+
+/* TABLET */
+
+@media(max-width:900px){
+
+    #players{
+        font-size:11px;
+    }
+
+    #players th,
+    #players td{
+        padding:5px 3px;
+    }
+}
+
+/* MOBILE */
+
+@media(max-width:600px){
+
+    .container{
+        padding:2px;
+    }
+
+    .filters{
+        gap:6px;
+    }
+
+    .filters input,
+    .filters select{
+        width:100%;
+        flex:1 1 100%;
+        font-size:14px;
+    }
+
+    #players{
+        font-size:10px;
+    }
+
+    #players th,
+    #players td{
+        padding:4px 3px;
+    }
+}
