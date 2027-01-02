@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap');
+
 /* WVEBL GOOGLE SITES HANDICAPS */
 
 *{
@@ -345,4 +347,34 @@ body{
         -webkit-overflow-scrolling: touch;
     }
 
+}
+
+/* =====================================
+   WVEBL LATO FONT STANDARDIZATION
+   ===================================== */
+
+html,
+body {
+    font-family: 'Lato', Arial, sans-serif;
+}
+
+/* Handicaps table */
+
+#players {
+    font-family: 'Lato', Arial, sans-serif;
+    font-size: 12px;
+}
+
+/* Table headings */
+
+#players th {
+    font-family: 'Lato', Arial, sans-serif;
+}
+
+/* Search, filters and zoom buttons */
+
+.filters input,
+.filters select,
+.zoom-controls button {
+    font-family: 'Lato', Arial, sans-serif;
 }
