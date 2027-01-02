@@ -61,15 +61,9 @@ function parseBreaks(rows){
 
 function render(){
 
-    const query = searchEl.value.trim().toLowerCase();
-
-    const filtered = players.filter(player =>
-        player.player.toLowerCase().includes(query)
-    );
-
     tbody.replaceChildren();
 
-    filtered.forEach(player => {
+    players.forEach(player => {
 
         const tr = document.createElement("tr");
 
@@ -87,7 +81,7 @@ function render(){
     });
 
     statusEl.textContent =
-        `Showing ${filtered.length} of ${players.length} players`;
+        `Showing ${players.length} players`;
 
 }
 
@@ -111,8 +105,6 @@ Papa.parse(CSV_URL,{
 
             return;
         }
-
-        searchEl.addEventListener("input",render);
 
         render();
 
